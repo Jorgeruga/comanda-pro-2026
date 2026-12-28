@@ -1,0 +1,51 @@
+PUBLICAR EN NETLIFY (opcional, solo si quieres la base de datos en Netlify)
+
+1. Sube esta carpeta a un repositorio de GitHub y conéctalo a Netlify
+   (o usa Netlify CLI: "netlify deploy --prod"). Arrastrar la carpeta a
+   Netlify Drop NO publica la función de la base de datos.
+2. En Netlify > Site configuration > Environment variables crea:
+   DB_TOKEN  = una clave larga inventada por ti (mínimo 24 caracteres, letras y números)
+   ALLOWED_ORIGIN (opcional) = la dirección de tu web, p. ej. https://mi-hotel.netlify.app
+3. Vuelve a desplegar.
+4. En la app: Ajustes > Base de datos > Netlify, pon la dirección y la clave.
+5. Tras instalar dependencias ejecuta "npm audit" para comprobar que no hay avisos.
+
+Los archivos _headers y _redirects protegen la web (cabeceras de seguridad y
+ocultan archivos internos). Deben subirse junto al resto.
+
+RECETAS DESDE INTERNET (compartir desde el navegador)
+
+La función "receta" (netlify/functions/receta.mjs) lee las recetas de las webs.
+No necesita claves. Se instala igual que la de la base de datos: desplegando la
+carpeta con Git o con Netlify CLI (arrastrar la carpeta no publica funciones).
+Solo responde a tu propia web y limita las peticiones por persona.
+
+En el móvil Android:
+1. Instala la app (o vuelve a generar el APK en PWABuilder con el manifest nuevo).
+2. En cualquier página de recetas: Compartir > Cocina Hotel.
+3. La app lee la receta y te la enseña para revisar antes de guardar.
+También puedes pegar la dirección en Elaboraciones o Escandallos > Importar fichas.
+
+
+=== NOVEDADES v19 ===
+1) ESTILO naranja/café/crema, botones grandes, buscador general (tecla / o Ctrl+K).
+2) PESTAÑAS DE TRABAJO a pantalla completa (＋ Nueva, ▢ ver todas, ✕ o clic central o deslizar hacia arriba para cerrar).
+3) FOTOS: botón "Buscar en internet" al editar un ingrediente/elaboración y "Fotos automáticas" en las listas (Wikipedia/Wikimedia). La TPV muestra las fotos.
+4) APPCC: tu app "APPCC Cocina 4.9" va dentro (archivo appcc.html). Sus datos se guardan aparte.
+5) COMANDAS: botón "A pantalla de cocina" en la TPV y pestaña "Comandas" (Pendiente > En preparación > Listo > Servido). Funciona con la sincronización.
+6) APPS POR DEPARTAMENTO (instalables):
+     /index.html  = Administración (todo)
+     /cocina.html = Cocina (cocina, carta, almacén, albaranes, comandas, APPCC; sin costes ni totales)
+     /sala.html   = Sala/TPV (TPV, reservas, carta, comandas, APPCC; sin costes ni totales)
+   Abre cada dirección en el dispositivo del departamento y pulsa Instalar / Añadir a pantalla de inicio.
+   Todos usan el MISMO código de sincronización del hotel.
+   IMPORTANTE: cada app solo carga y guarda sus datos y oculta lo demás, pero NO es una barrera de seguridad
+   total: quien tenga el código de sincronización y sepa de informática podría leer todo. Para separarlo de
+   verdad hacen falta reglas de Firebase por departamento (pendiente de hacer).
+7) Se permite la cámara solo para la propia app (cabecera Permissions-Policy camera=(self)): la necesita el lector de códigos y el APPCC.
+
+=== NOVEDADES v20 (solo en la app de Administración) ===
+MARKETING: promociones (en la TPV se aplican solas o con el botón "Promoción" / código), clientes con consentimiento, campañas por WhatsApp o correo y resultados.
+GRUPO: varios locales con comparativa (ventas, food cost, €/hora, personal, calidad, APPCC), cocina central (pedidos y traspasos), compras conjuntas y precios.
+  - "Leer ventas de los locales": necesita el código de sincronización de cada local (botón 🔑). Esos códigos se guardan SOLO en el dispositivo, no se suben.
+  - Una copia de seguridad de "Comanda Hotel" se puede restaurar desde Ajustes: clientes, promociones y grupo se leen tal cual.

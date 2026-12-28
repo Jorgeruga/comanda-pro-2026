@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://*.firebaseio.com https://*.firebasedatabase.app http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Reservar mesa</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2430;--mu:#6b7686;--ac:#c2410c;--ac2:#fff;--ok:#16a34a;--bad:#dc2626;--bd:#dfe3e8}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d222a;--tx:#eef1f5;--mu:#9aa5b4;--ac:#f97316;--ac2:#1a1206;--bd:#2d343f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:460px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 2px}h2{font-size:16px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+.mu{color:var(--mu);font-size:14px}
+label{display:block;margin:10px 0 0;font-size:14px;color:var(--mu)}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:11px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:22px;padding:9px 16px;font:inherit;cursor:pointer}
+.chip.on{background:var(--ac);color:var(--ac2);border-color:var(--ac);font-weight:600}
+button.go{width:100%;margin-top:14px;background:var(--ac);color:var(--ac2);border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;cursor:pointer}
+button.go:disabled{opacity:.5}
+.msg{padding:12px;border-radius:10px;margin:10px 0}.ok{background:#16a34a22;border:1px solid var(--ok)}.er{background:#dc262622;border:1px solid var(--bad)}.wa{background:#f59e0b22;border:1px solid #f59e0b}
+.chk{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;color:var(--mu)}.chk input{width:auto;margin:3px 0 0}
+.hp{position:absolute;left:-9999px}
+</style></head><body><main id="app"><p class="mu">Cargando…</p></main>
+<script>
+(function(){
+var P=new URLSearchParams(location.search),DB='',PID=(P.get('p')||'').replace(/[^A-Za-z0-9]/g,''),KEY=(P.get('k')||'').split('.');
+function u8b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function b64(u8){var s='';u8.forEach(function(b){s+=String.fromCharCode(b)});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+try{DB=new TextDecoder().decode(u8b64(P.get('d')||'')).replace(/\/+$/,'')}catch(e){}
+function dbOk(u){try{var x=new URL(u);if(x.protocol==='https:')return /\.(firebaseio\.com|firebasedatabase\.app)$/.test(x.hostname);return x.protocol==='http:'&&(x.hostname==='localhost'||x.hostname==='127.0.0.1')}catch(e){return false}}
+var RE_D=/^\d{4}-\d\d-\d\d$/,RE_S=/^\d{4}$/,RE_T=/^\d{1,2}:\d\d$/;
+var app=document.getElementById('app'),D=null,sel={date:'',pax:2,time:''},LS='reservaWeb_'+PID;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function tm(t){var m=String(t).match(/^(\d{1,2}):(\d\d)/);return m?+m[1]*60+ +m[2]:null}
+function fecha(d){return new Date(d+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}
+function myRes(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
+/* Comprueba la firma del restaurante con la clave del enlace y limpia los datos */
+async function verify(raw){
+  try{
+    if(!raw||typeof raw.p!=='string'||typeof raw.s!=='string'||raw.p.length>60000)return null;
+    var key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:KEY[0],y:KEY[1],ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+    var ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,u8b64(raw.s),new TextEncoder().encode(raw.p));
+    if(!ok)return null;
+    var o=JSON.parse(raw.p);
+    if(!o||typeof o.ts!=='number'||Date.now()-o.ts>3*86400000||o.ts-Date.now()>3600000)return null;
+    var C={name:String(o.name||'').slice(0,80),msg:String(o.msg||'').slice(0,300),auto:!!o.auto,maxPax:Math.max(1,Math.min(60,+o.maxPax||10)),pub:o.pub,turnos:[],d:{},st:{}};
+    (Array.isArray(o.turnos)?o.turnos:[]).slice(0,6).forEach(function(t){if(t&&RE_T.test(t.from)&&RE_T.test(t.to))C.turnos.push({n:String(t.n||'').slice(0,30),from:t.from,to:t.to})});
+    Object.keys(o.d||{}).slice(0,150).forEach(function(k){if(!RE_D.test(k))return;var x={};Object.keys(o.d[k]||{}).forEach(function(s){var v=+o.d[k][s];if(RE_S.test(s)&&v>=0&&v<=60)x[s]=Math.floor(v)});C.d[k]=x});
+    Object.keys(o.st||{}).slice(0,500).forEach(function(k){if(/^[A-Za-z0-9]{6,24}$/.test(k)&&['Pendiente','Confirmada','Llegó','Cancelada','No vino'].indexOf(o.st[k])>=0)C.st[k]=o.st[k]});
+    return C;
+  }catch(e){return null}
+}
+async function load(){
+  if(!dbOk(DB)||!PID||KEY.length!==2||!/^[\w-]{40,48}$/.test(KEY[0]||'')||!/^[\w-]{40,48}$/.test(KEY[1]||'')){app.innerHTML='<div class="msg er">Enlace de reservas no válido.</div>';return}
+  var raw;
+  try{var r=await fetch(DB+'/disp/'+PID+'.json',{cache:'no-store'});raw=await r.json()}catch(e){raw=undefined}
+  D=raw?await verify(raw):null;
+  if(!D){app.innerHTML='<div class="msg er">Las reservas por internet no están disponibles ahora. Por favor, llámenos.</div>';return}
+  var days=Object.keys(D.d).filter(function(k){return Object.keys(D.d[k]).some(function(s){return D.d[k][s]>0})}).sort();
+  if(!sel.date||days.indexOf(sel.date)<0)sel.date=days[0]||'';
+  draw(days)
+}
+function slotsFor(date,pax){
+  var o=(D.d&&D.d[date])||{},tur=D.turnos||[],out=[];
+  Object.keys(o).sort().forEach(function(k){
+    if(o[k]<pax)return;var t=k.slice(0,2)+':'+k.slice(2),m=tm(t),tn='';
+    tur.forEach(function(x){if(!tn&&m>=tm(x.from)&&m<=tm(x.to))tn=x.n});
+    out.push({t:t,tn:tn||'Horas'})});
+  return out;
+}
+function draw(days){
+  var mine=myRes(),st=mine&&D.st&&D.st[mine.rid],h='<h1>'+esc(D.name||'Reservas')+'</h1><div class="mu">Reserva tu mesa</div>';
+  if(D.msg)h+='<div class="msg wa">'+esc(D.msg)+'</div>';
+  if(mine&&mine.date>=new Date().toISOString().slice(0,10)){
+    var txt=st==='Confirmada'||st==='Llegó'?'✔ Confirmada':st==='Cancelada'||st==='No vino'?'✖ No ha podido ser atendida':'⏳ Pendiente de confirmar';
+    h+='<div class="card"><b>Tu última solicitud</b><br>'+esc(fecha(mine.date))+' · '+esc(mine.time)+' · '+esc(mine.pax)+' pers.<br><b>'+txt+'</b></div>';
+  }
+  if(!days.length){app.innerHTML=h+'<div class="msg er">No quedan mesas disponibles en los próximos días. Llámenos y lo vemos.</div>';return}
+  var max=Math.max(1,D.maxPax||10),sl=slotsFor(sel.date,sel.pax);
+  h+='<div class="card"><label>Personas<select id="pax">'+Array.from({length:max},function(_,i){return '<option '+(i+1===sel.pax?'selected':'')+'>'+(i+1)+'</option>'}).join('')+'</select></label>';
+  h+='<label>Día<select id="date">'+days.filter(function(d){return slotsFor(d,sel.pax).length}).map(function(d){return '<option value="'+d+'" '+(d===sel.date?'selected':'')+'>'+esc(fecha(d))+'</option>'}).join('')+'</select></label>';
+  if(!sl.length)h+='<div class="msg er" style="margin-top:12px">No hay mesa para '+sel.pax+' personas ese día. Prueba otro día o llámenos.</div>';
+  else{
+    var g={};sl.forEach(function(x){(g[x.tn]=g[x.tn]||[]).push(x.t)});
+    Object.keys(g).forEach(function(k){h+='<h2>'+esc(k)+'</h2><div class="chips">'+g[k].map(function(t){return '<button class="chip '+(sel.time===t?'on':'')+'" data-t="'+t+'">'+t+'</button>'}).join('')+'</div>'});
+  }
+  h+='</div>';
+  if(sel.time&&sl.some(function(x){return x.t===sel.time})){
+    h+='<div class="card"><b>'+esc(fecha(sel.date))+' · '+sel.time+' · '+sel.pax+' pers.</b>'+
+    '<label>Nombre<input id="n" autocomplete="name" maxlength="80"></label><label>Teléfono<input id="p" type="tel" autocomplete="tel" maxlength="30"></label><label>Correo (opcional)<input id="e" type="email" autocomplete="email" maxlength="80"></label>'+
+    '<label>Alergias, tronas, celebración… (opcional)<textarea id="o" rows="2" maxlength="300"></textarea></label><input class="hp" id="hp" tabindex="-1" autocomplete="off">'+
+    '<label class="chk"><input type="checkbox" id="pv"><span>Acepto que el restaurante use mis datos solo para gestionar esta reserva.</span></label>'+
+    '<div id="er"></div><button class="go" id="go">Solicitar reserva</button></div>';
+  }
+  app.innerHTML=h;
+  var q=function(i){return document.getElementById(i)};
+  q('pax').onchange=function(){sel.pax=+this.value;sel.time='';draw(days)};
+  if(q('date'))q('date').onchange=function(){sel.date=this.value;sel.time='';draw(days)};
+  app.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){sel.time=b.dataset.t;draw(days);var f=document.getElementById('n');if(f)f.scrollIntoView({behavior:'smooth',block:'center'})}});
+  if(q('go'))q('go').onclick=send;
+}
+async function enc(obj){
+  var pk=await crypto.subtle.importKey('jwk',D.pub,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  var ak=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},ak,new TextEncoder().encode(JSON.stringify(obj)));
+  var k=await crypto.subtle.encrypt({name:'RSA-OAEP'},pk,await crypto.subtle.exportKey('raw',ak));
+  return {k:b64(new Uint8Array(k)),iv:b64(iv),ct:b64(new Uint8Array(ct))};
+}
+async function send(){
+  var q=function(i){return document.getElementById(i)},er=q('er'),name=q('n').value.trim(),ph=q('p').value.trim();
+  if(q('hp').value)return;
+  if(name.length<2){er.innerHTML='<div class="msg er">Escribe tu nombre.</div>';return}
+  if(ph.replace(/\D/g,'').length<9){er.innerHTML='<div class="msg er">Escribe un teléfono válido para poder confirmarte la reserva.</div>';return}
+  if(!q('pv').checked){er.innerHTML='<div class="msg er">Debes aceptar el uso de tus datos.</div>';return}
+  var last=+localStorage.getItem(LS+'_t')||0;if(Date.now()-last<30000){er.innerHTML='<div class="msg er">Espera unos segundos antes de enviar otra solicitud.</div>';return}
+  q('go').disabled=true;q('go').textContent='Enviando…';
+  try{
+    var rid=Array.from(crypto.getRandomValues(new Uint8Array(12)),function(x){return 'abcdefghijkmnpqrstuvwxyz23456789'[x%32]}).join('');
+    var e=await enc({name:name,phone:ph,email:q('e').value.trim(),note:q('o').value.trim()});
+    var r=await fetch(DB+'/inbox/'+PID+'/'+rid+'.json',{method:'PUT',body:JSON.stringify({date:sel.date,time:sel.time,pax:sel.pax,ts:Date.now(),enc:e})});
+    if(!r.ok)throw new Error('http');
+    localStorage.setItem(LS+'_t',String(Date.now()));localStorage.setItem(LS,JSON.stringify({rid:rid,date:sel.date,time:sel.time,pax:sel.pax}));
+    app.innerHTML='<h1>'+esc(D.name||'')+'</h1><div class="msg ok"><b>¡Solicitud enviada!</b><br>'+esc(fecha(sel.date))+' · '+sel.time+' · '+sel.pax+' personas.<br>'+(D.auto?'Si hay mesa, quedará confirmada enseguida.':'El restaurante la confirmará lo antes posible.')+' Puedes volver a abrir esta página para ver el estado.</div><button class="go" id="again">Hacer otra reserva</button>';
+    document.getElementById('again').onclick=function(){sel.time='';load()};
+  }catch(x){er.innerHTML='<div class="msg er">No se ha podido enviar. Inténtalo de nuevo o llámanos.</div>';q('go').disabled=false;q('go').textContent='Solicitar reserva'}
+}
+load();
+})();
+</script></body></html>

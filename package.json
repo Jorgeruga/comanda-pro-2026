@@ -1,0 +1,8 @@
+{
+  "name": "cocina-hotel",
+  "private": true,
+  "description": "Funcion opcional de base de datos para Cocina Hotel",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
