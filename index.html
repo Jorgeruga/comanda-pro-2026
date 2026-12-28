@@ -5667,5 +5667,7 @@ phOpen().then(phLoadAll).then(()=>{if($('#modal').classList.contains('hidden'))r
 </script>
 
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+<style>#nl-badge-frame{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
+<script>(function(){function kill(){var els=document.querySelectorAll("#nl-badge-frame");for(var i=0;i<els.length;i++)els[i].parentNode.removeChild(els[i]);}kill();if(window.MutationObserver){new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});}})();</script>
 </body>
 </html>
