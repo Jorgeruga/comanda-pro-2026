@@ -1,5 +1,5 @@
-const C = 'cocina-hotel-v20';
-const FILES = ['./', './index.html', './cocina.html', './sala.html', './appcc.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+const C = 'comandapro-v22';
+const FILES = ['./', './index.html', './cocina.html', './sala.html', './appcc.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './img/jardin.jpg', './img/huerta.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

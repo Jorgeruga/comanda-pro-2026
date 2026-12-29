@@ -1,6 +1,6 @@
 {
-  "name": "Cocina Hotel · Sala y TPV",
-  "short_name": "Sala y TPV",
+  "name": "ComandaPro · Sala y TPV",
+  "short_name": "Sala Pro",
   "start_url": "./sala.html",
   "scope": "./",
   "display": "standalone",
