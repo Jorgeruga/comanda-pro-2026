@@ -1,6 +1,6 @@
 {
-  "name": "Cocina Hotel · Cocina",
-  "short_name": "Cocina",
+  "name": "ComandaPro · Cocina",
+  "short_name": "Cocina Pro",
   "start_url": "./cocina.html",
   "scope": "./",
   "display": "standalone",

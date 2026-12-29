@@ -49,3 +49,13 @@ MARKETING: promociones (en la TPV se aplican solas o con el botón "Promoción" 
 GRUPO: varios locales con comparativa (ventas, food cost, €/hora, personal, calidad, APPCC), cocina central (pedidos y traspasos), compras conjuntas y precios.
   - "Leer ventas de los locales": necesita el código de sincronización de cada local (botón 🔑). Esos códigos se guardan SOLO en el dispositivo, no se suben.
   - Una copia de seguridad de "Comanda Hotel" se puede restaurar desde Ajustes: clientes, promociones y grupo se leen tal cual.
+
+== v21: CAJA (solo Administración) ==
+- Cierre de caja: arqueo (fondo + efectivo de ventas - gastos de caja = esperado, descuadre), desglose por forma de pago e IVA, ticket imprimible, historial con reimpresión y reapertura.
+- Gastos: por mes y categoría, con proveedor, forma de pago y marca "sale de caja".
+- No incluido: anulaciones de mesa (mesasAnuladas) de la copia antigua.
+
+== v22: ComandaPro ==
+- Nuevo nombre y logo (icon.svg e iconos PNG), cabecera y fondo naranja, portada del Inicio con fotos (carpeta img/).
+- Para ver el nombre nuevo en el móvil/PC hay que desinstalar la app antigua e instalarla otra vez.
+- Importar datos antiguos: en la app antigua, Datos > "Ver copia de seguridad" (copiar texto) o descargar el .json; en ComandaPro, Datos > "Importar copia".

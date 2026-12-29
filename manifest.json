@@ -1,6 +1,6 @@
 {
-  "name": "Gestión de Cocina Hotel",
-  "short_name": "Cocina Hotel",
+  "name": "ComandaPro",
+  "short_name": "ComandaPro",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

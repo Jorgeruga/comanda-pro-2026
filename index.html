@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#3e2415">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<title>Cocina Hotel</title>
+<title>ComandaPro</title>
 <style>:root{color-scheme:light}html,body{background:#f4f6f8}
 *{box-sizing:border-box}
 body{margin:0;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px));font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f6f8;color:#1f2933;font-size:15px}
@@ -119,6 +119,25 @@ tbody tr:hover{background:#fff1da}
 .pb.pbp b{padding:2px 9px 8px}
 body.tphotos .pg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .pv{border-radius:12px}
+
+/* ComandaPro: marca, fondo naranja y fotos */
+:root{--cre:#fde1bd;--cre2:#fffaf1;--bor:#efc791}
+html,body{background:#fcd9a9;background:linear-gradient(180deg,#ffb066 0,#fdd19a 280px,#fde3c0 700px,#fde3c0 100%) fixed}
+header{background:linear-gradient(120deg,#c2410c,#ea7a14 55%,#ffa03c);color:#fff;box-shadow:0 3px 12px #7c2d1255}
+header h1.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:.2px}
+header .lg{width:36px;height:36px;border-radius:10px;box-shadow:0 2px 6px #0004}
+header .wm b{color:#3e2415;background:#fff3dc;border-radius:8px;padding:0 7px;margin-left:3px}
+header .tg{font-weight:500;font-size:12px;opacity:.92;margin-left:4px;color:#fff}
+@media(max-width:560px){header .tg{display:none}}
+nav{background:#4a2410}
+.hero{position:relative;overflow:hidden;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;border:0;border-radius:20px;color:#fff;background:#6b3d1f center/cover no-repeat;box-shadow:0 6px 20px #4a241055}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2a150a10 0,#2a150ad0 100%),linear-gradient(100deg,#c2410c66,transparent 60%)}
+.hero>*{position:relative}.hero.ph h2{color:#fff;font-size:26px;text-shadow:0 2px 8px #0008}.hero.ph p{color:#fff3e0;text-shadow:0 1px 6px #0009}
+.hero .bt{position:absolute;right:14px;top:12px;background:#fff3dcee;color:#3e2415;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 14px}
+.gal div{height:120px;border-radius:16px;background:center/cover no-repeat;position:relative;box-shadow:0 3px 12px #4a241044;overflow:hidden}
+.gal div span{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;color:#fff;font-weight:700;background:linear-gradient(0deg,#2a150ad0,transparent);text-shadow:0 1px 4px #000a}
+.modal{z-index:60}#toast{z-index:70}
 /* barra de pestañas de trabajo */
 #wsbar{position:sticky;top:0;z-index:30;height:44px;display:flex;align-items:flex-end;gap:3px;padding:4px 8px 0;background:#2a150a;overflow-x:auto;scrollbar-width:none}
 #wsbar::-webkit-scrollbar{display:none}
@@ -191,7 +210,7 @@ nav button[data-g=coms].new{animation:pul 1.2s infinite}@keyframes pul{50%{backg
 @media print{#wsbar,#wsovl,#wsl,#gs{display:none!important}}
 </style>
 
-<header><h1>🍳 Gestión de Cocina · Hotel</h1><span id="syncst"></span></header>
+<header><h1 class="brand"><img src="icon.svg" alt="" class="lg"><span class="wm">Comanda<b>Pro</b></span><small class="tg">Cocina · Sala · Caja</small></h1><span id="syncst"></span></header>
 <nav id="nav"></nav>
 <div id="modbar"></div>
 <main id="main"></main>
@@ -207,7 +226,7 @@ function toast(m){let t=document.getElementById('toast');if(!t){t=document.creat
 window.alert=toast;
 function ask(msg){return new Promise(res=>{const d=document.createElement('div');d.className='modal';d.style.zIndex=50;d.innerHTML=`<div class="box" style="max-width:420px;margin-top:20vh"><p>${esc_(msg)}</p><div class="row end"><button class="sec">Cancelar</button><button class="danger">Aceptar</button></div></div>`;document.body.appendChild(d);const [n,y]=d.querySelectorAll('button');n.onclick=()=>{d.remove();res(false)};y.onclick=()=>{d.remove();res(true)}})}
 
-const empty=()=>({res:[],ing:[],prov:[],ela:[],esc:[],menu:[],staff:[],shifts:{},alb:[],mov:[],bod:[],ventas:[],mesas:[],coms:[],promo:[],clientes:[],grupo:{},docs:[],pedidos:[],fich:[],cfg:{}});
+const empty=()=>({res:[],ing:[],prov:[],ela:[],esc:[],menu:[],staff:[],shifts:{},alb:[],mov:[],bod:[],ventas:[],mesas:[],coms:[],promo:[],clientes:[],grupo:{},cierres:[],gastos:[],docs:[],pedidos:[],fich:[],cfg:{}});
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return Object.assign(empty(),d)}catch(e){}return empty()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('No se pudo guardar: '+e.message)}try{if(typeof syPush==='function')syPush()}catch(e){}try{if(typeof resQueue==='function')resQueue()}catch(e){}}
@@ -1067,7 +1086,7 @@ function edit(coll,fields,o,opts){
     else if(a==='del'){if(await ask('¿Eliminar definitivamente?')){S[coll]=S[coll].filter(x=>x.id!==obj.id);phSet(obj.id,null);save();closeModal();render()}}
     else if(a==='ok'){
       collect(fields,obj);
-      if(!String(obj.name||'').trim()){alert('Escribe un nombre');return}
+      if(!String(obj[opts.nameKey||'name']||'').trim()){alert(opts.nameKey?'Rellena el concepto':'Escribe un nombre');return}
       if(opts.lines||opts.menu)obj.lines=lines.filter(l=>l.id);
       const i=S[coll].findIndex(x=>x.id===obj.id);
       if(i<0)S[coll].push(obj);else S[coll][i]=obj;
@@ -2595,7 +2614,7 @@ REP.hor=()=>{
 
 /* ---------- Sincronización en la nube (Firebase Realtime Database) ---------- */
 const SYNC_KEY='cocinaHotel_sync',SHADOW_KEY='cocinaHotel_shadow';
-const SCOLL=KIOSK?['staff','fich']:(SC_PF[PERFIL0]||['ing','prov','ela','esc','menu','staff','alb','mov','bod','ventas','mesas','docs','pedidos','fich','shifts','cfg','res','coms','promo','clientes','grupo']);
+const SCOLL=KIOSK?['staff','fich']:(SC_PF[PERFIL0]||['ing','prov','ela','esc','menu','staff','alb','mov','bod','ventas','mesas','docs','pedidos','fich','shifts','cfg','res','coms','promo','clientes','grupo','cierres','gastos']);
 let DB={type:'',url:'',token:'',code:'',name:''},SY={url:'',code:'',on:false},SHADOW={},REM={},syES=null,syBusy=false,syAgain=false,syState='off',syFirst=false,syTimer=null,syRT=null,syRender=null;
 try{const c=JSON.parse(localStorage.getItem(SYNC_KEY));if(c)SY=Object.assign(SY,c)}catch(e){}
 try{SHADOW=JSON.parse(localStorage.getItem(SHADOW_KEY))||{}}catch(e){}
@@ -5425,6 +5444,57 @@ function vGrpP(){
 }
 GROUPS.splice(GROUPS.findIndex(g=>g.k==='mkt')+1,0,{k:'grp',l:'Grupo',subs:[['grp','Locales',vGrp],['grpc','Cocina central',vGrpC],['grpp','Compras y precios',vGrpP]]});
 
+/* ===== Caja: cierre de caja y gastos ===== */
+const GCATS=['Mercancía','Suministros','Personal','Mantenimiento','Limpieza','Impuestos y tasas','Otros'];
+const ventaIva=v=>{const by={};(v.lines||[]).forEach(l=>{const t=num(l.price)*num(l.qty);if(!t)return;const r=num(l.iva),b=t/(1+r/100);const o=by[r]||(by[r]={base:0,iva:0,tot:0});o.base+=b;o.iva+=t-b;o.tot+=t});return by};
+function cajaPend(date){return (S.ventas||[]).filter(v=>v.date===date&&!v.cierre)}
+function cajaCalc(date){
+  const V=cajaPend(date),porPago={},iva={};let total=0,inv=0;
+  V.forEach(v=>{total+=num(v.total);porPago[v.pago||'Otro']=(porPago[v.pago||'Otro']||0)+num(v.total);if((v.lines||[]).some(l=>l.inv))inv++;
+    const b=ventaIva(v);Object.keys(b).forEach(r=>{const o=iva[r]||(iva[r]={base:0,iva:0,tot:0});o.base+=b[r].base;o.iva+=b[r].iva;o.tot+=b[r].tot})});
+  const gEf=(S.gastos||[]).filter(g=>g.date===date&&g.pago==='Efectivo'&&g.caja==='1').reduce((a,g)=>a+num(g.amount),0);
+  return {V,porPago,iva,total,inv,gEf,n:V.length};
+}
+let cajaDate=iso(new Date());
+function cierreHtml(c){
+  const rows=Object.entries(c.porPago||{}).map(([k,v])=>`<tr><td>${esc_(k)}</td><td style="text-align:right">${eur(v)}</td></tr>`).join('');
+  const iv=Object.entries(c.iva||{}).map(([r,o])=>`<tr><td>IVA ${r}%</td><td style="text-align:right">${eur(o.base)} + ${eur(o.iva)}</td></tr>`).join('');
+  return `<div style="font-family:monospace;font-size:12px"><h3 style="text-align:center;margin:0">CIERRE DE CAJA</h3><p style="text-align:center;margin:2px 0">${esc_(c.date)} ${esc_(c.time||'')}${c.turno?' · '+esc_(c.turno):''}</p><hr><table style="width:100%">${rows}<tr><td><b>TOTAL VENTAS</b></td><td style="text-align:right"><b>${eur(num(c.total))}</b></td></tr><tr><td>Tickets</td><td style="text-align:right">${c.n||0}</td></tr></table><hr><table style="width:100%">${iv}</table><hr><table style="width:100%"><tr><td>Fondo de caja</td><td style="text-align:right">${eur(num(c.fondo))}</td></tr><tr><td>Gastos en efectivo</td><td style="text-align:right">${eur(num(c.gastosEf))}</td></tr><tr><td>Efectivo esperado</td><td style="text-align:right">${eur(num(c.esperado))}</td></tr><tr><td>Efectivo contado</td><td style="text-align:right">${eur(num(c.contado))}</td></tr><tr><td><b>DESCUADRE</b></td><td style="text-align:right"><b>${eur(num(c.diff))}</b></td></tr></table>${c.nota?`<p>${esc_(c.nota)}</p>`:''}</div>`;
+}
+function vCierre(){
+  const d=cajaDate,k=cajaCalc(d),ef=k.porPago['Efectivo']||0;
+  const hist=(S.cierres||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+  $('#main').innerHTML=`<div class="bar"><h2>Cierre de caja</h2><label class="fl" style="margin:0"><span>Día</span><input type="date" id="cd" value="${d}"></label></div>
+  <div class="grid"><div class="kpi"><b>${eur(k.total)}</b>Ventas sin cerrar</div><div class="kpi"><b>${k.n}</b>Tickets</div>${Object.entries(k.porPago).map(([p,v])=>`<div class="kpi"><b>${eur(v)}</b>${esc_(p)}</div>`).join('')}${k.inv?`<div class="kpi"><b>${k.inv}</b>Invitaciones</div>`:''}</div>
+  <div class="card"><h3 style="margin-top:0">Arqueo de efectivo</h3><div class="grid2"><label class="fl"><span>Fondo de caja (€)</span><input id="cf" type="number" step="any" inputmode="decimal" value="${num((S.cfg&&S.cfg.fondoCaja)||0)}"></label><label class="fl"><span>Efectivo contado (€)</span><input id="cc" type="number" step="any" inputmode="decimal" placeholder="Cuenta el cajón"></label></div><p style="margin:4px 0">Efectivo de ventas ${eur(ef)} − gastos pagados de caja ${eur(k.gEf)} → esperado: <b id="ce">—</b> · descuadre: <b id="cx">—</b></p><label class="fl"><span>Turno / nota</span><input id="cn" placeholder="Mañana, noche, incidencias…"></label><div class="row"><button id="cok" ${k.n?'':'disabled'}>Cerrar caja</button></div>${k.n?'':'<p class="muted">No hay ventas sin cerrar en este día.</p>'}</div>
+  <h3>Cierres anteriores</h3><div class="tw"><table><thead><tr><th>Fecha</th><th>Turno</th><th>Tickets</th><th>Ventas</th><th>Descuadre</th><th></th></tr></thead><tbody>${hist.length?hist.map(c=>`<tr><td>${esc_(c.date)} ${esc_(c.time||'')}</td><td>${esc_(c.turno||'')}</td><td>${c.n||0}</td><td>${eur(num(c.total))}</td><td><span class="${Math.abs(num(c.diff))<.005?'good':'bad'}">${eur(num(c.diff))}</span></td><td><button class="sec" data-pc="${c.id}">🖨</button> <button class="sec" data-dc="${c.id}" aria-label="Reabrir">↩</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Aún no hay cierres.</td></tr>'}</tbody></table></div>`;
+  const calc=()=>{const f=num($('#cf').value),cc=$('#cc').value;const esp=f+ef-k.gEf;$('#ce').textContent=eur(esp);$('#cx').textContent=cc===''?'—':eur(num(cc)-esp)};
+  ['cf','cc'].forEach(i=>$('#'+i).oninput=calc);calc();
+  $('#cd').onchange=e=>{cajaDate=e.target.value||iso(new Date());vCierre()};
+  $('#cok').onclick=async()=>{
+    if($('#cc').value===''){toast('Escribe el efectivo contado (pon 0 si no hay)');return}
+    if(!(await ask('¿Cerrar la caja de '+d+'? Los '+k.n+' tickets quedarán marcados como cerrados.')))return;
+    const f=num($('#cf').value),esp=f+ef-k.gEf,c={id:uid(),ts:Date.now(),date:d,time:new Date().toTimeString().slice(0,5),turno:$('#cn').value.trim(),n:k.n,total:Math.round(k.total*100)/100,porPago:k.porPago,iva:k.iva,fondo:f,gastosEf:k.gEf,esperado:Math.round(esp*100)/100,contado:num($('#cc').value),diff:Math.round((num($('#cc').value)-esp)*100)/100,nota:$('#cn').value.trim()};
+    k.V.forEach(v=>v.cierre=c.id);S.cierres.push(c);save();toast('Caja cerrada');printHtml(cierreHtml(c),'ticket');vCierre()};
+  $('#main').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.pc){const c=find(S.cierres,b.dataset.pc);if(c)printHtml(cierreHtml(c),'ticket')}
+    if(b.dataset.dc){if(!(await ask('¿Reabrir este cierre? Sus tickets volverán a contar como sin cerrar.')))return;S.ventas.forEach(v=>{if(v.cierre===b.dataset.dc)delete v.cierre});S.cierres=S.cierres.filter(c=>c.id!==b.dataset.dc);save();vCierre()}};
+}
+const GAS_F=()=>[{k:'date',l:'Fecha',t:'date'},{k:'concept',l:'Concepto'},{k:'cat',l:'Categoría',t:'select',opts:GCATS},{k:'prov',l:'Proveedor / a quién (opcional)'},{k:'amount',l:'Importe con IVA (€)',t:'number'},{k:'pago',l:'Forma de pago',t:'select',opts:['Efectivo','Tarjeta','Transferencia','Otro']},{k:'caja',l:'¿Se pagó con dinero de la caja?',t:'select',opts:[['','No'],['1','Sí (resta del arqueo)']]},{k:'note',l:'Notas',t:'textarea'}];
+let gasMes=iso(new Date()).slice(0,7);
+function vGastos(){
+  const G_=(S.gastos||[]).filter(g=>String(g.date||'').startsWith(gasMes)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const tot=G_.reduce((a,g)=>a+num(g.amount),0),by={};G_.forEach(g=>by[g.cat||'Otros']=(by[g.cat||'Otros']||0)+num(g.amount));
+  const ven=(S.ventas||[]).filter(v=>String(v.date||'').startsWith(gasMes)).reduce((a,v)=>a+num(v.total),0);
+  $('#main').innerHTML=`<div class="bar"><h2>Gastos</h2><label class="fl" style="margin:0"><span>Mes</span><input type="month" id="gm" value="${gasMes}"></label><button id="gnew2">+ Nuevo gasto</button></div>
+  <div class="grid"><div class="kpi"><b>${eur(tot)}</b>Gastos del mes</div><div class="kpi"><b>${eur(ven)}</b>Ventas del mes</div><div class="kpi"><b class="${ven-tot<0?'bad':''}">${eur(ven-tot)}</b>Ventas − gastos</div>${Object.entries(by).map(([k,v])=>`<div class="kpi"><b>${eur(v)}</b>${esc_(k)}</div>`).join('')}</div>
+  <div class="tw"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Pago</th><th>Importe</th></tr></thead><tbody>${G_.length?G_.map(g=>`<tr data-id="${g.id}"><td>${esc_(g.date||'')}</td><td>${esc_(g.concept||'')}${g.prov?'<br><small class="muted">'+esc_(g.prov)+'</small>':''}</td><td>${esc_(g.cat||'')}</td><td>${esc_(g.pago||'')}${g.caja==='1'?' · caja':''}</td><td><b>${eur(num(g.amount))}</b></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Sin gastos este mes.</td></tr>'}</tbody></table></div><p class="muted">«Ventas − gastos» es orientativo: no incluye el IVA ni otros costes.</p>`;
+  $('#gm').onchange=e=>{gasMes=e.target.value||gasMes;vGastos()};
+  $('#gnew2').onclick=()=>edit('gastos',GAS_F(),null,{nameKey:'concept',title:'gasto',def:{date:iso(new Date()),cat:'Mercancía',pago:'Efectivo',caja:''}});
+  $('#main').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>edit('gastos',GAS_F(),find(S.gastos,tr.dataset.id),{nameKey:'concept',title:'gasto'}));
+}
+GROUPS.splice(GROUPS.findIndex(g=>g.k==='fac')+1,0,{k:'caja',l:'Caja',subs:[['cierre','Cierre de caja',vCierre],['gastos','Gastos',vGastos]]});
+
 /* ---- APPCC (tu app, integrada) y perfiles por departamento ---- */
 function vAppcc(){$('#main').innerHTML='<iframe id="appccf" title="APPCC" src="appcc.html" allow="camera; clipboard-write; fullscreen" style="width:100%;border:0;border-radius:14px;background:#fff;height:calc(100vh - 120px);min-height:520px"></iframe>'}
 GROUPS.splice(GROUPS.findIndex(g=>g.k==='equipo')+1,0,{k:'appcc',l:'APPCC',subs:[['appcc','APPCC',vAppcc]]});
@@ -5517,6 +5587,7 @@ const GSRC=[
  ['docs','Presupuestos y facturas','💶','fac',x=>((x.num||'')+' '+((x.client&&x.client.name)||'')).trim(),x=>x.date||'',0],
  ['res','Reservas','📅','res',x=>x.name,x=>[x.date,x.time,x.pax?x.pax+' pers.':''].filter(Boolean).join(' · '),0],
  ['pedidos','Pedidos a proveedores','📦','ped',x=>'Pedido '+provName(x.prov),x=>x.date||'',0],
+ ['gastos','Gastos','💸','gastos',x=>(x.concept||'')+' '+(x.prov||''),x=>eur(num(x.amount))+' · '+(x.date||''),1],
  ['promo','Promociones','🏷️','promo',x=>x.name,x=>promoDesc(x),1],
  ['clientes','Clientes','🧑‍🤝‍🧑','cli',x=>x.name,x=>[x.phone,x.email].filter(Boolean).join(' · '),1]
 ];
@@ -5634,7 +5705,7 @@ function wsAfter(){
   if(!WS.cur&&mb){const o=document.createElement('button');o.className='sec';o.style.marginLeft='auto';o.textContent='⧉ Abrir en pestaña';o.title='Abre este módulo en su propia pestaña a pantalla completa';o.onclick=e=>{e.stopPropagation();wsOpen(groupOf(tab).k)};if(!mb.querySelector('[data-rm]'))mb.appendChild(o);else mb.insertBefore(o,mb.querySelector('[data-rm]'))}
   if(tab==='dash'&&!WS.cur&&main){
     const h=new Date().getHours(),sal=h<13?'Buenos días':h<20?'Buenas tardes':'Buenas noches';
-    main.insertAdjacentHTML('afterbegin',`<div class="hero"><h2>${sal} 👋</h2><p>Toca un acceso para abrirlo en su propia pestaña a pantalla completa. Las pestañas se cierran con ✕, clic central o deslizando.</p></div><div class="qa">${[['tpv','🧾','TPV','Cobrar y comandas'],['res','📅','Reservas','Mesas y plano'],['cocina','🍳','Cocina','Ingredientes y escandallos'],['carta','📖','Menús y bodega','Cartas y códigos'],['alm','📦','Almacén','Stock y albaranes'],['coms','📺','Comandas','Pantalla de cocina'],['ped','🚚','Pedidos','A proveedores'],['appcc','🌡️','APPCC','Temperaturas, limpieza']].filter(a=>gOk(a[0])).map(a=>`<button class="wstile" data-qa="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>`);
+    const ph=['img/jardin.jpg','img/huerta.jpg'][new Date().getDate()%2];main.insertAdjacentHTML('afterbegin',`<div class="hero ph" style="background-image:url(${ph});background-position:center ${ph.includes('huerta')?'80%':'62%'}"><span class="bt">ComandaPro</span><h2>${sal} 👋</h2><p>Toca un acceso para abrirlo en su propia pestaña a pantalla completa. Las pestañas se cierran con ✕, clic central o deslizando.</p></div><div class="qa">${[['tpv','🧾','TPV','Cobrar y comandas'],['res','📅','Reservas','Mesas y plano'],['cocina','🍳','Cocina','Ingredientes y escandallos'],['carta','📖','Menús y bodega','Cartas y códigos'],['alm','📦','Almacén','Stock y albaranes'],['coms','📺','Comandas','Pantalla de cocina'],['ped','🚚','Pedidos','A proveedores'],['appcc','🌡️','APPCC','Temperaturas, limpieza']].filter(a=>gOk(a[0])).map(a=>`<button class="wstile" data-qa="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>`);
     main.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>b.dataset.qa==='tpv'?wsLauncher():wsOpen(b.dataset.qa));
   }
   const bar=main&&main.querySelector('.bar');
@@ -5667,7 +5738,5 @@ phOpen().then(phLoadAll).then(()=>{if($('#modal').classList.contains('hidden'))r
 </script>
 
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(function(){});</script>
-<style>#nl-badge-frame{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script>(function(){function kill(){var els=document.querySelectorAll("#nl-badge-frame");for(var i=0;i<els.length;i++)els[i].parentNode.removeChild(els[i]);}kill();if(window.MutationObserver){new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});}})();</script>
 </body>
 </html>
