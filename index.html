@@ -138,6 +138,8 @@ nav{background:#4a2410}
 .gal div{height:120px;border-radius:16px;background:center/cover no-repeat;position:relative;box-shadow:0 3px 12px #4a241044;overflow:hidden}
 .gal div span{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;color:#fff;font-weight:700;background:linear-gradient(0deg,#2a150ad0,transparent);text-shadow:0 1px 4px #000a}
 .modal{z-index:60}#toast{z-index:70}
+.pb{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pb.hid,.card.hid{opacity:.35;filter:grayscale(1)}.dg{opacity:.55;transform:scale(.96)}.tpved [data-grid]>[data-k]{touch-action:none;cursor:grab;outline:2px dashed #e8791a88;outline-offset:-2px}.tpved .pb{cursor:grab}.mgr{display:flex;flex-direction:column;gap:8px}
+.tcafe .pb{min-height:110px;font-size:17px}.tcafe .pg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.tcafe .pb b{font-size:18px}
 /* barra de pestañas de trabajo */
 #wsbar{position:sticky;top:0;z-index:30;height:44px;display:flex;align-items:flex-end;gap:3px;padding:4px 8px 0;background:#2a150a;overflow-x:auto;scrollbar-width:none}
 #wsbar::-webkit-scrollbar{display:none}
@@ -220,13 +222,13 @@ nav button[data-g=coms].new{animation:pul 1.2s infinite}@keyframes pul{50%{backg
 const KEY='cocinaHotel_v1';
 const KIOSK=(()=>{try{if(/fichar/i.test(location.hash+location.search))localStorage.setItem('cocinaKiosk','1');return localStorage.getItem('cocinaKiosk')==='1'}catch(e){return /fichar/i.test(location.hash+location.search)}})();
 const PERFIL0=(()=>{const f=window.PERFIL_FIJO;if(f)return f;try{const v=sessionStorage.getItem('cocinaVer');if(v)return v}catch(e){}return 'admin'})();
-const SC_PF={sala:['esc','menu','bod','mesas','ventas','res','cfg','coms','promo'],cocina:['ing','prov','ela','esc','menu','bod','alb','mov','mesas','cfg','coms']};
+const SC_PF={sala:['esc','menu','bod','mesas','ventas','res','cfg','coms','promo','cartas'],cocina:['ing','prov','ela','esc','menu','bod','alb','mov','mesas','cfg','coms','cartas']};
 
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500)}
 window.alert=toast;
 function ask(msg){return new Promise(res=>{const d=document.createElement('div');d.className='modal';d.style.zIndex=50;d.innerHTML=`<div class="box" style="max-width:420px;margin-top:20vh"><p>${esc_(msg)}</p><div class="row end"><button class="sec">Cancelar</button><button class="danger">Aceptar</button></div></div>`;document.body.appendChild(d);const [n,y]=d.querySelectorAll('button');n.onclick=()=>{d.remove();res(false)};y.onclick=()=>{d.remove();res(true)}})}
 
-const empty=()=>({res:[],ing:[],prov:[],ela:[],esc:[],menu:[],staff:[],shifts:{},alb:[],mov:[],bod:[],ventas:[],mesas:[],coms:[],promo:[],clientes:[],grupo:{},cierres:[],gastos:[],docs:[],pedidos:[],fich:[],cfg:{}});
+const empty=()=>({res:[],ing:[],prov:[],ela:[],esc:[],menu:[],staff:[],shifts:{},alb:[],mov:[],bod:[],ventas:[],mesas:[],coms:[],promo:[],clientes:[],grupo:{},cierres:[],gastos:[],cartas:[],docs:[],pedidos:[],fich:[],cfg:{}});
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return Object.assign(empty(),d)}catch(e){}return empty()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('No se pudo guardar: '+e.message)}try{if(typeof syPush==='function')syPush()}catch(e){}try{if(typeof resQueue==='function')resQueue()}catch(e){}}
@@ -1170,6 +1172,7 @@ function vEla(){tableView({title:'Elaboraciones',items:()=>grpSort(S.ela.filter(
 const escFields=()=>[
   {k:'name',l:'Nombre del plato'},
   ...grpFields('esc'),
+  {k:'tpv',l:'Pestaña de la TPV',t:'select',opts:[['auto','Automática'],['carta','Carta'],['pan','Panes y bollería'],['cafe','Cafés']]},
   {k:'portions',l:'Nº de raciones que salen',t:'number'},
   {k:'pvp',l:'PVP por ración (€, con IVA)',t:'number'},
   {k:'iva',l:'IVA (%)',t:'number'},
@@ -1178,8 +1181,8 @@ function escStats(e){const cp=escPortion(e),net=num(e.pvp)/(1+num(e.iva)/100);re
 function vEsc(){tableView({title:'Escandallos',items:()=>grpSort(S.esc.filter(e=>grpPass('esc',e))),
   head:['','Plato','Grupo','Tipo','Raciones','Coste/ración','PVP','Food cost','Margen'],
   row:e=>{const s=escStats(e);return [thumb(e.id),esc_(e.name),esc_(grupoOf(e)),esc_(e.tipo||'—'),esc_(e.portions),eur(s.cp),eur(num(e.pvp)),`<span class="${s.fc>.35?'bad':'good'}">${(s.fc*100).toFixed(1)}%</span>`,eur(s.net-s.cp)]},
-  onEdit:o=>edit('esc',escFields(),o?Object.assign({},o,{grupo:grupoOf(o)}):null,{title:'escandallo',photo:true,lines:true,linesTitle:'Ingredientes y elaboraciones',def:{portions:'1',iva:'10',grupo:GF.esc.g||'Segundos',tipo:GF.esc.t||'',lines:[]},
-    onOpen:ob=>tipoSync(ob.grupo,ob.tipo),onGrupo:g=>tipoSync(g,''),after:ob=>{ob.cat=CAT_OF[ob.grupo]||'Otros'},
+  onEdit:o=>edit('esc',escFields(),o?Object.assign({},o,{grupo:grupoOf(o)}):null,{title:'escandallo',photo:true,lines:true,linesTitle:'Ingredientes y elaboraciones',def:{portions:'1',iva:'10',tpv:'auto',grupo:GF.esc.g||'Segundos',tipo:GF.esc.t||'',lines:[]},
+    onOpen:ob=>tipoSync(ob.grupo,ob.tipo),onGrupo:g=>tipoSync(g,''),after:ob=>{ob.cat=CAT_OF[ob.grupo]||'Otros';if(ob.id)tpvUnhide('esc|'+ob.id+'|')},
     summary:(ls,v)=>{const c=linesCost(ls),p=Math.max(num(v.portions),1),cp=c/p,k=1+num(v.iva)/100,net=num(v.pvp)/k,fc=net>0?cp/net:0;
       return `<div class="sum"><b>Coste total:</b> ${eur(c)} · <b>Coste/ración:</b> ${eur(cp)}<br><b>Food cost:</b> <span class="${fc>.35?'bad':'good'}">${(fc*100).toFixed(1)}%</span> · <b>Margen bruto:</b> ${eur(net-cp)}<br><b>PVP sugerido (food cost 30%):</b> ${eur(cp/0.30*k)}<br><b>Alérgenos:</b> ${[...allergens(ls)].join(', ')||'—'}</div>${costBreakdown(ls)}`}})});grpBar('esc',vEsc)}
 
@@ -2167,7 +2170,7 @@ function vBod(){
 }
 
 /* ---------- TPV ---------- */
-let tpvTab='caja',tpvCat='menus',tpvQ='',tpvDay=iso(new Date()),tpvFrom=iso(new Date()),tpvTo=iso(new Date());
+let tpvTab='caja',tpvCat='carta',tpvQ='',tpvDay=iso(new Date()),tpvFrom=iso(new Date()),tpvTo=iso(new Date());
 const tk={invMotivo:'',mesa:'',sala:'',mesaN:'',pax:'',waiter:'',nota:'',pago:'Efectivo',lines:[],cur:null};
 const PAGOS=['Efectivo','Tarjeta','Cargo a habitación','Otro'];
 function tkInfo0(l){
@@ -2225,47 +2228,129 @@ const mlItem=l=>{
   if(l.kind==='bod'){const bot=l.mode==='botella';return {t:'bod',id:l.id,ser:bot?'botella':'copa',name:x.name+(bot?' (botella)':' (copa)'),price:bot?num(x.pvp):num(x.pvpc)}}
   return {t:'esc',id:l.id,ser:'',name:x.name,price:num(x.pvp)};
 };
-function tpvCatHtml(){
-  const ql=normS(tpvQ),btn=(t,id,ser,label,price)=>{const on=tpvPhOn();return `<button class="pb${on?' pbp':''}" data-add="${t}|${id}|${ser}">${on?`<i class="pi" style="background-image:url('${phFor(t,id,label)}')"></i>`:''}<span>${esc_(label)}</span><b>${price>0?eur(price):'sin precio'}</b></button>`};
-  if(tpvCat==='menus'){
-    const ms=S.menu.filter(m=>!ql||normS(m.name).includes(ql)).sort(byName);
-    return ms.length?ms.map(m=>`<div class="card"><div class="mh"><div><b>${esc_(m.name)}</b><br><small>${esc_(m.type||'')} · precio por persona</small></div><button data-add="menu|${m.id}|">${eur(num(m.price))} · Añadir menú</button></div>${(m.lines||[]).map(l=>{const it=mlItem(l);return it?`<div class="md"><span><small>${esc_(l.course)}</small> ${esc_(it.name)}</span><b>${eur(it.price)}</b><button class="sec" data-add="${it.t}|${it.id}|${it.ser}">+</button></div>`:''}).join('')}</div>`).join(''):'<p class="empty">No hay menús. Créalos en «Menús y bodega».</p>';
-  }
-  if(tpvCat==='esc'){
-    const es=S.esc.filter(e=>!ql||normS(e.name).includes(ql)).sort(byName);
-    return es.length?GRUPOS_ESC.map(g=>{const ge=es.filter(e=>grupoOf(e)===g);if(!ge.length)return '';const tps=[...new Set(ge.map(e=>e.tipo||'Sin tipo'))];
-      return `<h3>${g}</h3>`+tps.map(t=>`<h4 style="margin:6px 0 2px;color:#5a6b78">${esc_(t)}</h4><div class="pg">${ge.filter(e=>(e.tipo||'Sin tipo')===t).map(e=>btn('esc',e.id,'',e.name+(needsPunto(e)?' 🔥':''),num(e.pvp))).join('')}</div>`).join('')}).join(''):'<p class="empty">No hay platos. Créalos en Cocina › Escandallos.</p>';
-  }
-  const bs=S.bod.filter(b=>!ql||normS(b.name+' '+(b.origin||'')).includes(ql)).sort(byName);
-  const bt=b=>btn('bod',b.id,'botella',b.name+(bodUnit(b)?'':' (botella)'),num(b.pvp))+(num(b.pvpc)>0?btn('bod',b.id,'copa',b.name+(bodUnit(b)?' (vaso)':' (copa)'),num(b.pvpc)):'');
-  if(!bs.length)return '<p class="empty">No hay bebidas. Créalas en «Menús y bodega».</p>';
-  return BOD_FAM.map(([fam,ts])=>{
-    const fl=bs.filter(b=>ts.includes(b.type)||(fam==='Otros'&&!BOD_FAM.some(f=>f[1].includes(b.type))));if(!fl.length)return '';
-    const wine=fam==='Vinos y espumosos';
-    return `<h3>${esc_(fam)}</h3>`+[...new Set(fl.map(b=>b.type||'Otro'))].sort((a,b)=>BODT.indexOf(a)-BODT.indexOf(b)).map(t=>{
-      const il=fl.filter(b=>(b.type||'Otro')===t);
-      if(!wine)return `<h4 style="margin:6px 0 2px;color:#5a6b78">${esc_(t)}</h4><div class="pg">${il.map(bt).join('')}</div>`;
-      const dos=[...new Set(il.map(b=>b.origin||'Otras'))].sort((a,b)=>a.localeCompare(b,'es'));
-      return `<h4 style="margin:6px 0 2px;color:#5a6b78">${esc_(t)}</h4>`+dos.map(d=>`<div class="muted" style="font-size:12px;margin:2px 0">${esc_(d)}</div><div class="pg">${il.filter(b=>(b.origin||'Otras')===d).map(bt).join('')}</div>`).join('');
-    }).join('');
-  }).join('');
+const _drawTk0=drawTk;drawTk=function(){_drawTk0();const el=$('#tk');if(el&&tpvCafe()&&tk.lines.length&&!el.querySelector('#tcash'))el.insertAdjacentHTML('beforeend','<div class="row" style="gap:8px;margin-top:10px"><button id="tcash" style="flex:1;font-size:18px;min-height:68px">💶 Efectivo</button><button id="tcard" class="sec" style="flex:1;font-size:18px;min-height:68px">💳 Tarjeta</button></div>')};
+/* ---- TPV: pestañas fijas, orden a gusto, quitar con pulsación larga y modo cafetería ---- */
+const TPV_TABS=[['carta','🍽 Carta'],['menus','🍱 Menús'],['pan','🥖 Panes y bollería'],['bod','🍷 Bodega'],['cafe','☕ Cafés']];
+const TPV_CAFE=['cafe','pan','bod','carta'];
+const PAN_RX=/\b(pan|panes|bollo|bollos|bolleria|croissant|cruasan|napolitana|magdalena|donut|donuts|palmera|ensaimada|tostada|tostadas|baguette|barra)\b/;
+const CAFE_RX=/\b(cafe|cafes|cortado|capuchino|cappuccino|espresso|expreso|americano|latte|manchado|infusion|descafeinado|colacao)\b/;
+let tpvEdit=false,tpvSub='',tpvLP=0;
+const tpvCafe=()=>!!(S.cfg&&S.cfg.tpvModo==='cafe');
+function tpvTabOf(e){
+  if(e.tpv&&e.tpv!=='auto')return e.tpv;
+  const n=normS((e.name||'')+' '+(e.tipo||''));
+  return CAFE_RX.test(n)?'cafe':PAN_RX.test(n)?'pan':'carta';
 }
+const bodTab=b=>['Café','Infusión'].includes(b.type)?'cafe':'bod';
+const tpvLay=t=>{const L=(S.cfg&&S.cfg.tpvLay&&S.cfg.tpvLay[t])||{};return {o:toArr(L.o),h:toArr(L.h)}};
+function tpvLaySet(t,o,h){S.cfg=S.cfg||{};S.cfg.tpvLay=S.cfg.tpvLay||{};S.cfg.tpvLay[t]={o:o,h:h};save()}
+function tpvUnhide(key){if(!S.cfg||!S.cfg.tpvLay)return;Object.keys(S.cfg.tpvLay).forEach(t=>{const L=tpvLay(t);if(L.h.includes(key))tpvLaySet(t,L.o,L.h.filter(k=>k!==key))})}
+function tpvItems(tab){
+  const R=[];
+  if(tab==='menus'){S.menu.slice().sort(byName).forEach(m=>R.push({key:'menu|'+m.id+'|',name:m.name,m}));return R}
+  if(tab==='carta'||tab==='pan'||tab==='cafe')S.esc.filter(e=>tpvTabOf(e)===tab).forEach(e=>R.push({key:'esc|'+e.id+'|',t:'esc',id:e.id,ser:'',label:e.name+(needsPunto(e)?' 🔥':''),name:e.name,price:num(e.pvp),grp:grupoOf(e),tipo:e.tipo||''}));
+  if(tab==='bod'||tab==='cafe')S.bod.filter(b=>bodTab(b)===tab).forEach(b=>{
+    R.push({key:'bod|'+b.id+'|botella',t:'bod',id:b.id,ser:'botella',label:b.name+(bodUnit(b)?'':' (botella)'),name:b.name,price:num(b.pvp),grp:b.type||'',tipo:b.type||''});
+    if(num(b.pvpc)>0)R.push({key:'bod|'+b.id+'|copa',t:'bod',id:b.id,ser:'copa',label:b.name+(bodUnit(b)?' (vaso)':' (copa)'),name:b.name,price:num(b.pvpc),grp:b.type||'',tipo:b.type||''})});
+  return R;
+}
+function tpvOrdered(tab,items){
+  const L=tpvLay(tab),ix=k=>{const i=L.o.indexOf(k);return i<0?1e6:i};
+  const def=items.slice().sort((a,b)=>tab==='cafe'&&a.t!==b.t?(a.t==='esc'?-1:1):tab==='carta'?((GRUPOS_ESC.indexOf(a.grp)<0?9:GRUPOS_ESC.indexOf(a.grp))-(GRUPOS_ESC.indexOf(b.grp)<0?9:GRUPOS_ESC.indexOf(b.grp))||a.name.localeCompare(b.name,'es')):tab==='bod'||tab==='cafe'?((BODT.indexOf(a.grp)<0?99:BODT.indexOf(a.grp))-(BODT.indexOf(b.grp)<0?99:BODT.indexOf(b.grp))||a.name.localeCompare(b.name,'es')):a.name.localeCompare(b.name,'es'));
+  const pos=new Map(def.map((x,i)=>[x.key,i]));
+  return def.sort((a,b)=>ix(a.key)-ix(b.key)||pos.get(a.key)-pos.get(b.key));
+}
+function tpvTabs(){return tpvCafe()?TPV_CAFE.map(k=>TPV_TABS.find(t=>t[0]===k)):TPV_TABS}
+function tpvCatHtml(){
+  if(!tpvTabs().some(t=>t[0]===tpvCat))tpvCat=tpvTabs()[0][0];
+  const ql=normS(tpvQ),L=tpvLay(tpvCat),on=tpvPhOn();
+  const tile=it=>`<button class="pb${on?' pbp':''}${L.h.includes(it.key)?' hid':''}" data-k="${esc_(it.key)}" data-add="${it.t}|${it.id}|${it.ser}">${on?`<i class="pi" style="background-image:url('${phFor(it.t,it.id,it.label)}')"></i>`:''}<span>${esc_(it.label)}</span><b>${it.price>0?eur(it.price):'sin precio'}</b></button>`;
+  let all=tpvItems(tpvCat);
+  if(tpvCat==='menus'){
+    let ms=tpvOrdered('menus',all).filter(x=>(tpvEdit||!L.h.includes(x.key))&&(!ql||normS(x.name).includes(ql)));
+    return `<div data-grid="1" class="mgr">`+(ms.length?ms.map(x=>{const m=x.m;return `<div class="card${L.h.includes(x.key)?' hid':''}" data-k="${esc_(x.key)}"><div class="mh"><div><b>${esc_(m.name)}</b><br><small>${esc_(m.type||'')} · precio por persona</small></div><button data-add="menu|${m.id}|">${eur(num(m.price))} · Añadir menú</button></div>${(m.lines||[]).map(l=>{const it=mlItem(l);return it?`<div class="md"><span><small>${esc_(l.course)}</small> ${esc_(it.name)}</span><b>${eur(it.price)}</b><button class="sec" data-add="${it.t}|${it.id}|${it.ser}">+</button></div>`:''}).join('')}</div>`}).join(''):'<p class="empty">No hay menús. Créalos en «Menús y bodega».</p>')+'</div>';
+  }
+  let chips='';
+  if(tpvCat==='carta'){const gs=[...new Set(all.map(x=>x.grp))];if(gs.length>1){chips=`<div class="chips" style="margin-bottom:8px"><button class="${tpvSub?'sec':''}" data-sub="">Todos</button>${gs.map(g=>`<button class="${tpvSub===g?'':'sec'}" data-sub="${esc_(g)}">${esc_(g)}</button>`).join('')}</div>`}if(tpvSub&&!gs.includes(tpvSub))tpvSub=''}
+  let vis=tpvOrdered(tpvCat,all).filter(x=>(tpvEdit||!L.h.includes(x.key))&&(!ql||normS(x.name).includes(ql))&&(!tpvSub||tpvCat!=='carta'||x.grp===tpvSub));
+  const hidN=all.filter(x=>L.h.includes(x.key)).length;
+  const help=tpvEdit?`<p class="sum" style="margin:0 0 8px"><b>Modo ordenar:</b> arrastra los iconos para colocarlos. Toca uno apagado (gris) para volver a mostrarlo. Cuando termines pulsa «Listo».</p>`:'';
+  if(!vis.length)return chips+help+`<p class="empty">${tpvCat==='bod'||tpvCat==='cafe'?'No hay productos en esta pestaña.':'No hay productos en esta pestaña.'} ${tpvCat==='pan'||tpvCat==='cafe'?'En Escandallos, elige «Pestaña de la TPV» para colocar un plato aquí.':'Créalos en Cocina › Escandallos.'}${hidN?` Hay ${hidN} oculto(s): pulsa «↺ Restaurar».`:''}</p>`;
+  return chips+help+`<div class="pg" data-grid="1">${vis.map(tile).join('')}</div>`;
+}
+function tpvBarHtml(){
+  const L=tpvLay(tpvCat),n=tpvItems(tpvCat).filter(x=>L.h.includes(x.key)).length;
+  return `<div class="chips">${tpvTabs().map(c=>`<button class="${tpvCat===c[0]?'':'sec'}" data-tc="${c[0]}">${c[1]}</button>`).join('')}</div><input id="tq" placeholder="Buscar…" value="${esc_(tpvQ)}"><div class="row" style="margin:0;flex-wrap:wrap;gap:6px"><button class="${tpvEdit?'':'sec'}" id="ted" title="Ordenar los iconos">${tpvEdit?'✔ Listo':'✋ Ordenar'}</button>${n?`<button class="sec" id="trs">↺ Restaurar (${n})</button>`:''}<button class="${tpvCafe()?'':'sec'}" id="tcm" title="TPV sencilla para cafetería">☕ Modo cafetería</button></div>`;
+}
+/* arrastrar para ordenar (ratón y táctil) y pulsación larga para quitar */
+function tpvGestures(root,redraw){
+  let timer=0,sx=0,sy=0,drag=null;
+  const tileOf=e=>e.target.closest('[data-grid] > [data-k]');
+  root.addEventListener('pointerdown',e=>{
+    const t=tileOf(e);if(!t||!root.contains(t))return;
+    if(tpvEdit){
+      if(e.target.closest('input,select'))return;
+      drag={t,grid:t.parentNode,moved:false,x:e.clientX,y:e.clientY};try{t.setPointerCapture(e.pointerId)}catch(_){}
+      return;
+    }
+    sx=e.clientX;sy=e.clientY;clearTimeout(timer);
+    timer=setTimeout(async()=>{
+      timer=0;tpvLP=Date.now();
+      const key=t.dataset.k,nm=(t.querySelector('span,b')||t).textContent.trim();
+      if(await ask('¿Quitar «'+nm+'» de esta pestaña? Se puede restaurar con «↺ Restaurar» o al editar el plato en Escandallos.')){
+        const L=tpvLay(tpvCat);if(!L.h.includes(key))tpvLaySet(tpvCat,L.o,L.h.concat(key));redraw()}
+    },700);
+  });
+  const stop=()=>{clearTimeout(timer);timer=0};
+  root.addEventListener('pointermove',e=>{
+    if(timer&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))stop();
+    if(!drag)return;
+    if(!drag.moved&&Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<8)return;
+    drag.moved=true;drag.t.classList.add('dg');e.preventDefault();
+    const under=document.elementFromPoint(e.clientX,e.clientY),o=under&&under.closest('[data-grid] > [data-k]');
+    if(!o||o===drag.t||o.parentNode!==drag.grid)return;
+    const r=o.getBoundingClientRect(),after=drag.t.classList.contains('card')?e.clientY>r.top+r.height/2:e.clientX>r.left+r.width/2;
+    drag.grid.insertBefore(drag.t,after?o.nextSibling:o);
+  });
+  const end=e=>{
+    stop();
+    if(!drag)return;const d=drag;drag=null;d.t.classList.remove('dg');
+    if(d.moved){
+      const L=tpvLay(tpvCat),vis=[...d.grid.querySelectorAll(':scope > [data-k]')].map(x=>x.dataset.k),set=new Set(vis);
+      const cur=tpvOrdered(tpvCat,tpvItems(tpvCat)).map(x=>x.key),q=vis.slice();
+      tpvLaySet(tpvCat,cur.map(k=>set.has(k)?q.shift():k),L.h);tpvLP=Date.now();
+    }
+  };
+  root.addEventListener('pointerup',end);root.addEventListener('pointercancel',e=>{stop();if(drag){drag.t.classList.remove('dg');drag=null;redraw()}});
+  root.addEventListener('contextmenu',e=>{if(tileOf(e)&&!tpvEdit)e.preventDefault()});
+}
+
 function vTpv(){
   $('#main').innerHTML=`<div class="bar"><h2>TPV</h2><button class="${tpvTab==='caja'?'':'sec'}" data-tt="caja">Caja</button><button class="${tpvTab==='tk'?'':'sec'}" data-tt="tk">Tickets cobrados</button></div><div id="tpvb"></div>`;
   $('#main').querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{tpvTab=b.dataset.tt;vTpv()});
   tpvTab==='caja'?tpvCaja():tpvTickets();
 }
 function tpvCaja(){
-  $('#tpvb').innerHTML=`<div class="tpv"><div><div class="bar"><div class="chips">${[['menus','Menús'],['esc','Platos'],['bod','Bodega']].map(c=>`<button class="${tpvCat===c[0]?'':'sec'}" data-tc="${c[0]}">${c[1]}</button>`).join('')}</div><input id="tq" placeholder="Buscar…" value="${esc_(tpvQ)}"></div><div id="tcat"></div></div><div class="card tkc" id="tk"></div></div>`;
+  $('#tpvb').innerHTML=`<div class="tpv${tpvCafe()?' tcafe':''}${tpvEdit?' tpved':''}"><div><div class="bar" id="tbar">${tpvBarHtml()}</div><div id="tcat"></div></div><div class="card tkc" id="tk"></div></div>`;
   const cat=()=>{$('#tcat').innerHTML=tpvCatHtml()};cat();drawTk();
   const root=$('#tpvb');
+  if(!root._g){root._g=1;tpvGestures(root,()=>tpvCaja())}
   root.oninput=e=>{if(e.target.id==='tq'){tpvQ=e.target.value;cat()}if(e.target.id==='tmesa')tk.mesa=e.target.value;if(e.target.id==='tpax')tk.pax=e.target.value;if(e.target.id==='tnota')tk.nota=e.target.value;if(e.target.id==='tinvm')tk.invMotivo=e.target.value;if(e.target.id==='twait')tk.waiter=e.target.value;if(e.target.dataset&&e.target.dataset.ln!=null){const l=tk.lines[+e.target.dataset.ln];if(l){l.note=e.target.value;if(l.sent&&l.sent>=l.qty)l.sent=l.qty}}};
   root.onchange=e=>{if(e.target.id==='tpago')tk.pago=e.target.value;if(e.target.id==='tsala'){tk.sala=e.target.value;tk.mesaN='';if(tk.sala)tk.mesa='';drawTk()}if(e.target.id==='twait')tk.waiter=e.target.value;if(e.target.id==='tmesa'&&e.target.value){tk.sala='';tk.mesaN=''}};
   root.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
-    if(d.add){const p=d.add.split('|');addTk(p[0],p[1],p[2])}
-    else if(d.tc){tpvCat=d.tc;root.querySelectorAll('[data-tc]').forEach(x=>x.className=x.dataset.tc===tpvCat?'':'sec');cat()}
+    if(d.add){
+      if(Date.now()-tpvLP<900)return;
+      if(tpvEdit){const t=b.closest('[data-k]');if(t&&t.classList.contains('hid')){const L=tpvLay(tpvCat);tpvLaySet(tpvCat,L.o,L.h.filter(k=>k!==t.dataset.k));tpvCaja()}return}
+      const p=d.add.split('|');addTk(p[0],p[1],p[2])}
+    else if(d.tc){tpvCat=d.tc;tpvSub='';tpvCaja()}
+    else if(d.sub!==undefined){tpvSub=d.sub;cat()}
+    else if(b.id==='ted'){tpvEdit=!tpvEdit;tpvCaja()}
+    else if(b.id==='trs'){const L=tpvLay(tpvCat);tpvLaySet(tpvCat,L.o,[]);tpvCaja()}
+    else if(b.id==='tcm'){S.cfg=S.cfg||{};S.cfg.tpvModo=tpvCafe()?'':'cafe';save();tpvCat=tpvCafe()?'cafe':'carta';tpvEdit=false;tpvCaja()}
+    else if(b.id==='tcash'){tk.pago='Efectivo';tkPay()}
+    else if(b.id==='tcard'){tk.pago='Tarjeta';tkPay()}
     else if(d.q){const p=d.q.split('|'),l=tk.lines[+p[0]];if(l){l.qty+=+p[1];if(l.qty<=0)tk.lines.splice(+p[0],1);drawTk()}}
     else if(d.inv!=null){const l=tk.lines[+d.inv];if(l){l.inv=!l.inv;drawTk()}}
     else if(b.id==='tpromo')tkPromoDlg();
@@ -2614,7 +2699,7 @@ REP.hor=()=>{
 
 /* ---------- Sincronización en la nube (Firebase Realtime Database) ---------- */
 const SYNC_KEY='cocinaHotel_sync',SHADOW_KEY='cocinaHotel_shadow';
-const SCOLL=KIOSK?['staff','fich']:(SC_PF[PERFIL0]||['ing','prov','ela','esc','menu','staff','alb','mov','bod','ventas','mesas','docs','pedidos','fich','shifts','cfg','res','coms','promo','clientes','grupo','cierres','gastos']);
+const SCOLL=KIOSK?['staff','fich']:(SC_PF[PERFIL0]||['ing','prov','ela','esc','menu','staff','alb','mov','bod','ventas','mesas','docs','pedidos','fich','shifts','cfg','res','coms','promo','clientes','grupo','cierres','gastos','cartas']);
 let DB={type:'',url:'',token:'',code:'',name:''},SY={url:'',code:'',on:false},SHADOW={},REM={},syES=null,syBusy=false,syAgain=false,syState='off',syFirst=false,syTimer=null,syRT=null,syRender=null;
 try{const c=JSON.parse(localStorage.getItem(SYNC_KEY));if(c)SY=Object.assign(SY,c)}catch(e){}
 try{SHADOW=JSON.parse(localStorage.getItem(SHADOW_KEY))||{}}catch(e){}
@@ -2623,7 +2708,7 @@ if(!DB.type)DB.type=SY.on?'firebase':'local';
 const canon=o=>Array.isArray(o)?'['+o.map(canon).join(',')+']':(o&&typeof o==='object')?'{'+Object.keys(o).filter(k=>o[k]!==undefined&&o[k]!==null).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}':JSON.stringify(o);
 const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length};
 const toArr=x=>Array.isArray(x)?x:(x&&typeof x==='object'?Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]):[]);
-const ARRF={ing:['alg','offers','hist'],ela:['lines'],esc:['lines'],menu:['lines'],alb:['lines'],ventas:['lines'],mesas:['lines'],coms:['items'],promo:[],clientes:[],docs:['lines'],pedidos:['lines'],res:['tables'],fich:[],bod:[],prov:['habit'],staff:[],mov:[]};
+const ARRF={ing:['alg','offers','hist'],ela:['lines'],esc:['lines'],menu:['lines'],alb:['lines'],ventas:['lines'],mesas:['lines'],coms:['items'],cartas:['extra'],promo:[],clientes:[],docs:['lines'],pedidos:['lines'],res:['tables'],fich:[],bod:[],prov:['habit'],staff:[],mov:[]};
 function fixRec(c,r){
   if(c==='shifts'){const o={};Object.keys(r||{}).forEach(k=>o[k]=toArr(r[k]));return o}
   if(c==='cfg'||c==='grupo'||!ARRF[c])return r;
@@ -3843,10 +3928,10 @@ let codTab='etq',cQ='',cCat='',cSrc='ing',cSel=new Set(),cOpt={mode:'ean',size:'
 let qSrc='esc',qSel=new Set(),qOpt={n:'1',pvp:true,alg:true,msg:'Escanea el código para ver el detalle',ac:'#0f4c5c'};
 const CARTA_DEF={src:'carta',menu:'',theme:'elegante',ac:'#a8843c',title:'',sub:'',alg:true,cols:1,incEla:false,noStock:false,foot:'Precios en euros, IVA incluido. Consulte a nuestro personal si tiene alergias o intolerancias.'};
 function vCod(){
-  const tabs=[['etq','🏷 Etiquetas de productos'],['qr','📱 Carteles con QR'],['car','🍽 Cartas y menús']];
-  $('#main').innerHTML=`<div class="bar"><h2>Códigos, carteles y cartas</h2></div><div class="bar">${tabs.map(t=>`<button class="${t[0]===codTab?'':'sec'}" data-ct="${t[0]}">${t[1]}</button>`).join('')}</div><div id="cb"></div>`;
+  const tabs=[['etq','🏷 Etiquetas de productos'],['qr','📱 Carteles con QR']];
+  $('#main').innerHTML=`<div class="bar"><h2>Códigos y carteles</h2></div><div class="bar">${tabs.map(t=>`<button class="${t[0]===codTab?'':'sec'}" data-ct="${t[0]}">${t[1]}</button>`).join('')}</div><div id="cb"></div>`;
   $('#main').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{codTab=b.dataset.ct;vCod()});
-  ({etq:codEtq,qr:codQr,car:codCarta})[codTab]();
+  ({etq:codEtq,qr:codQr})[codTab]||codEtq;({etq:codEtq,qr:codQr})[codTab||'etq']();
 }
 function selList(items,sel,m,t,extra){
   return `<div class="tw"><table><thead><tr><th></th><th>Nombre</th><th>Código</th>${extra?'<th>'+extra[0]+'</th>':''}</tr></thead><tbody>${items.slice(0,300).map(o=>`<tr data-id="${o.id}" style="cursor:pointer"><td><input type="checkbox" data-ck="${o.id}" ${sel.has(o.id)?'checked':''} style="width:auto"></td><td>${esc_(o.name)}</td><td><small>${esc_(codeOf(t,o,m))}</small></td>${extra?'<td><small>'+extra[1](o)+'</small></td>':''}</tr>`).join('')}</tbody></table></div>${items.length>300?`<small class="muted">Se muestran 300 de ${items.length}: usa el buscador.</small>`:''}`;
@@ -3925,47 +4010,362 @@ ${c.theme==='minimal'?`.cr .hd{border-bottom:.8mm solid var(--ink);padding-botto
 </style>`;
 }
 const SEC_ORD=['Entrantes y primeros','Primeros','Segundos','Platos principales','Guarniciones','Postres','Otras propuestas'];
-function cartaItems(c){
-  const L=[];
-  S.esc.forEach(e=>{if(num(e.pvp)>0){const g=grupoOf(e);L.push({sec:g==='Otros'?'Otras propuestas':g,tipo:e.tipo||'',name:e.name,price:eur(num(e.pvp)),alg:allgOf('esc',e)})}});
-  if(c.incEla)S.ela.forEach(e=>{const g=grupoOf(e);if(num(e.pvp)>0&&['Platos principales','Guarniciones','Postres'].includes(g))L.push({sec:g,tipo:e.tipo||'',name:e.name,price:eur(num(e.pvp)),alg:allgOf('ela',e)})});
-  return L;
+/* ---- Cartas y menús imprimibles: cada uno es un documento con nombre propio ---- */
+const DOC_KINDS={platos:['Carta de platos','carta'],bebidas:['Carta de bebidas','bod'],menu:['Menú','menu']};
+const BOD_LBL={Tinto:'Vinos tintos',Blanco:'Vinos blancos',Rosado:'Vinos rosados',Cava:'Cavas',Champán:'Champán',Espumoso:'Espumosos'};
+const MENU_CL={Entrante:'Entrantes',Primero:'Primeros',Principal:'Segundos','Guarnición':'Guarniciones',Postre:'Postres',Bebida:'Bebida',Otro:'Otros'};
+/* Filas de contenido: una por plato / bebida / línea de menú. Fuente única para vista previa, editor e impresión */
+function cartaRows(c){
+  c.excl=c.excl||{};c.ov=c.ov||{};c.extra=toArr(c.extra);
+  const R=[];
+  const push=(key,sec,name,price,desc,alg,hid)=>{
+    const o=c.ov[key]||{};
+    R.push({key,sec,name:o.name!=null&&o.name!==''?o.name:name,price:o.price!=null&&o.price!==''?o.price:price,desc:o.desc!=null&&o.desc!==''?o.desc:desc,alg,
+      def:{name,price,desc},hidden:c.sel?!c.sel[key]:(c.excl[key]!==undefined?!!c.excl[key]:!!hid)})};
+  if(c.src==='carta'){
+    S.esc.forEach(e=>{if(num(e.pvp)>0){const g=grupoOf(e);push(e.id,g==='Otros'?'Otras propuestas':g,e.name,eur(num(e.pvp)),'',allgOf('esc',e),/^men[uú](\s|$)/i.test(e.name||''))}});
+    if(c.incEla)S.ela.forEach(e=>{const g=grupoOf(e);if(num(e.pvp)>0&&['Platos principales','Guarniciones','Postres'].includes(g))push(e.id,g,e.name,eur(num(e.pvp)),'',allgOf('ela',e))});
+  }else if(c.src==='bod'){
+    S.bod.filter(b=>(num(b.pvp)>0||num(b.pvpc)>0)&&(!c.noStock||num(b.stock)>0)).sort(byName).forEach(b=>{
+      const u=bodUnit(b),det=[b.maker,b.origin,b.year].filter(Boolean).join(' · ');
+      const pr=u?eur(num(b.pvp)||num(b.pvpc)):[num(b.pvpc)>0?'Copa '+eur(num(b.pvpc)):'',num(b.pvp)>0?'Botella '+eur(num(b.pvp)):''].filter(Boolean).join(' · ');
+      push(b.id,BOD_LBL[b.type]||b.type||'Otros',b.name,pr,det,allgOf('bod',b));R[R.length-1].type=b.type});
+  }else{
+    const m=find(S.menu,c.menu)||S.menu[0];
+    if(m)(m.lines||[]).forEach((l,i)=>{const x=mlEl(l);if(!x)return;push('m:'+m.id+':'+i,MENU_CL[l.course||'Otro']||l.course||'Otros',x.name+(l.kind==='bod'&&l.mode==='botella'?' (botella)':''),'','',l.kind==='bod'?allgOf('bod',x):allgOf('esc',x))});
+  }
+  c.extra.forEach(x=>R.push({key:'x:'+x.id,sec:x.sec||'Otras propuestas',name:x.name||'',price:x.price||'',desc:x.desc||'',alg:[],extra:true,id:x.id,hidden:!!(c.excl['x:'+x.id])}));
+  return R;
 }
-/* Módulos de la carta: cada apartado es un bloque que se puede mover entre páginas */
+function cartaSecKeys(c,R){
+  const secs=[...new Set(R.map(r=>r.sec))];
+  if(c.src==='carta')return secs.sort((a,b)=>{const i=SEC_ORD.indexOf(a),j=SEC_ORD.indexOf(b);return (i<0?50:i)-(j<0?50:j)});
+  if(c.src==='bod'){const tOf=s=>{const r=R.find(x=>x.sec===s&&x.type);return r?BODT.indexOf(r.type):-1};return secs.sort((a,b)=>{const i=tOf(a),j=tOf(b);return (i<0?99:i)-(j<0?99:j)})}
+  const co=COURSES.map(k=>MENU_CL[k]);return secs.sort((a,b)=>{const i=co.indexOf(a),j=co.indexOf(b);return (i<0?50:i)-(j<0?50:j)});
+}
 function cartaMods(c){
   const hn=esc_(hotelName()),alg=a=>c.alg&&a&&a.length?`<div class="ia">Alérgenos: ${a.map(esc_).join(', ')}</div>`:'';
-  const mods=[];let title=c.title,sub=c.sub;
-  const sec=(k,def,inner)=>mods.push({k,def,render:t=>`<div class="xsec"><div class="xsh">${esc_(t||def)}</div>${inner}</div>`});
-  if(c.src==='menu'){
-    const m=find(S.menu,c.menu)||S.menu[0];
-    if(m){
-      title=title||m.name;sub=sub||m.date||'';
-      if(num(m.price)>0)mods.push({k:'ban',def:'Menú · IVA incluido',render:t=>`<div class="ban"><small>${esc_(t||'Menú · IVA incluido')}</small>${eur(num(m.price))}</div>`});
-      const by={};(m.lines||[]).forEach(l=>{const x=mlEl(l);if(!x)return;(by[l.course||'Otro']=by[l.course||'Otro']||[]).push({name:x.name+(l.kind==='bod'&&l.mode==='botella'?' (botella)':''),alg:l.kind==='bod'?allgOf('bod',x):allgOf('esc',x)})});
-      const CL={Entrante:'Entrantes',Primero:'Primeros',Principal:'Segundos','Guarnición':'Guarniciones',Postre:'Postres',Bebida:'Bebida',Otro:'Otros'};
-      COURSES.filter(k=>by[k]).forEach(k=>mods.push({k:'c:'+k,def:CL[k]||k,render:t=>`<div class="mc"><div class="xsh">${esc_(t||CL[k]||k)}</div>${by[k].map(i=>`<div class="it"><div class="in">${esc_(i.name)}</div>${alg(i.alg)}</div>`).join('')}</div>`}));
-    }
-  }else if(c.src==='bod'){
-    title=title||'Carta de bebidas';
-    const items=S.bod.filter(b=>(num(b.pvp)>0||num(b.pvpc)>0)&&(!c.noStock||num(b.stock)>0));
-    BOD_FAM.forEach(f=>{
-      const its=items.filter(b=>f[1].includes(b.type)||(f[0]==='Otros'&&!BOD_FAM.some(x=>x[1].includes(b.type))));if(!its.length)return;
-      const types=[...new Set(its.map(b=>b.type))].sort((a,b)=>BODT.indexOf(a)-BODT.indexOf(b));
-      sec('f:'+f[0],f[0],types.map(t=>`${types.length>1||t!==f[0]?`<div class="ss">${esc_(t)}</div>`:''}${its.filter(b=>b.type===t).sort(byName).map(b=>{const u=bodUnit(b),det=[b.maker,b.origin,b.year].filter(Boolean).join(' · ');
-        const pr=u?esc_(eur(num(b.pvp)||num(b.pvpc))):[num(b.pvpc)>0?'Copa '+eur(num(b.pvpc)):'',num(b.pvp)>0?'Botella '+eur(num(b.pvp)):''].filter(Boolean).map(esc_).join(' · ');
-        return `<div class="it"><div class="ir"><span class="in">${esc_(b.name)}</span><span class="ld"></span><span class="ip">${pr}</span></div>${det?`<div class="id">${esc_(det)}</div>`:''}${alg(allgOf('bod',b))}</div>`}).join('')}`).join(''));
-    });
-  }else{
-    title=title||'Nuestra carta';
-    const items=cartaItems(c),secs=[...new Set(items.map(i=>i.sec))].sort((a,b)=>SEC_ORD.indexOf(a)-SEC_ORD.indexOf(b));
-    secs.forEach(s=>{const its=items.filter(i=>i.sec===s).sort((a,b)=>a.tipo.localeCompare(b.tipo,'es')||a.name.localeCompare(b.name,'es'));
-      sec('s:'+s,s,its.map(i=>`<div class="it"><div class="ir"><span class="in">${esc_(i.name)}</span><span class="ld"></span><span class="ip">${esc_(i.price)}</span></div>${alg(i.alg)}</div>`).join(''))});
-    if(!secs.length)mods.push({k:'vacio',def:'Aviso',render:()=>'<p>Añade el PVP a tus escandallos para que aparezcan en la carta.</p>'});
-  }
-  mods.unshift({k:'hd',def:'Cabecera',render:()=>`<div class="hd"><div class="hn">${hn}</div><div class="ht">${esc_(title)}</div>${sub?`<div class="hs">${esc_(sub)}</div>`:''}</div>`});
-  if(c.foot)mods.push({k:'ft',def:'Pie de página',render:()=>`<div class="ft">${esc_(c.foot)}</div>`});
+  const mods=[];let title=c.title||c.name||'',sub=c.sub;
+  const m=c.src==='menu'?(find(S.menu,c.menu)||S.menu[0]):null;
+  if(c.src==='menu'){title=title||(m?m.name:'Menú');sub=sub||(m&&m.date)||'';
+    const pr=(c.ov&&c.ov.mprice&&c.ov.mprice.price)||(m&&num(m.price)>0?eur(num(m.price)):'');
+    if(pr)mods.push({k:'ban',def:'Menú · IVA incluido',price:pr,render:t=>`<div class="ban"><small>${esc_(t||'Menú · IVA incluido')}</small>${esc_(pr)}</div>`})}
+  else title=title||(c.src==='bod'?'Carta de bebidas':'Nuestra carta');
+  const R=cartaRows(c).filter(r=>!r.hidden&&String(r.name).trim());
+  cartaSecKeys(c,R).forEach(s=>{const its=R.filter(r=>r.sec===s);
+    if(c.src==='menu')mods.push({k:'s:'+s,def:s,rows:its,render:t=>`<div class="mc"><div class="xsh">${esc_(t||s)}</div>${its.map(i=>`<div class="it"><div class="in">${esc_(i.name)}</div>${i.desc?`<div class="id">${esc_(i.desc)}</div>`:''}${alg(i.alg)}</div>`).join('')}</div>`});
+    else mods.push({k:'s:'+s,def:s,rows:its,render:t=>`<div class="xsec"><div class="xsh">${esc_(t||s)}</div>${its.map(i=>`<div class="it"><div class="ir"><span class="in">${esc_(i.name)}</span><span class="ld"></span><span class="ip">${esc_(i.price)}</span></div>${i.desc?`<div class="id">${esc_(i.desc)}</div>`:''}${alg(i.alg)}</div>`).join('')}</div>`})});
+  if(!R.length)mods.push({k:'vacio',def:'Aviso',render:()=>'<p>Esta carta no tiene elementos. Añade el PVP a tus escandallos o añade líneas a mano.</p>'});
+  mods.unshift({k:'hd',def:'Cabecera',title,sub,hn:hotelName(),render:()=>`<div class="hd"><div class="hn">${hn}</div><div class="ht">${esc_(title)}</div>${sub?`<div class="hs">${esc_(sub)}</div>`:''}</div>`});
+  if(c.foot)mods.push({k:'ft',def:'Pie de página',text:c.foot,render:()=>`<div class="ft">${esc_(c.foot)}</div>`});
   return mods;
 }
+function cartaPages(c){
+  const mods=cartaMods(c),L=layOf(c,mods),by=new Map(mods.map(m=>[m.k,m]));let pages;
+  if(c.perPage){
+    const body=mods.map(m=>m.k).filter(k=>!['hd','ft','ban'].includes(k)).concat(Object.keys(L.texts).map(i=>'t:'+i)).filter(k=>!(L.mod[k]||{}).hide);
+    const ft=by.has('ft')?['ft']:[];
+    pages=(body.length?body:[null]).map((k,i)=>({cols:c.cols,mods:['hd'].concat(i===0&&by.has('ban')?['ban']:[],k?[k]:[],ft)}));
+  }else pages=L.pages;
+  return {mods,L,by,pages};
+}
+function cartaHtml(c){
+  const {L,by,pages}=cartaPages(c),span=['hd','ft','ban'];
+  const rm=k=>{
+    const o=L.mod[k]||{};if(o.hide)return '';let h;
+    if(k.slice(0,2)==='t:'){const t=L.texts[k.slice(2)];if(!t)return '';h=`<div class="xsec"><div class="xsh">${esc_(o.title!=null&&o.title!==''?o.title:t.title)}</div><div class="id" style="font-size:13px;line-height:1.55">${esc_(t.text).replace(/\n/g,'<br>')}</div></div>`}
+    else{const m=by.get(k);if(!m)return '';h=m.render(o.title)}
+    return (o.full||span.includes(k))?`<div style="column-span:all">${h}</div>`:h;
+  };
+  return `<div class="crw">${cartaCss(c)}${pages.map(p=>`<div class="cr"><div style="column-count:${p.cols===2?2:1};column-gap:12mm">${p.mods.map(rm).join('')}</div></div>`).join('')}</div>`;
+}
+/* Descargas editables: Word (.doc) y Excel (.csv) */
+function dlFile(name,mime,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const docFile=(c,ext)=>((c.name||'carta').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'carta')+'.'+ext;
+function cartaWord(c){
+  const {L,by,pages}=cartaPages(c),ac=/^#[0-9a-f]{6}$/i.test(c.ac)?c.ac:'#a8843c',isM=c.src==='menu';
+  const alg=a=>c.alg&&a&&a.length?`<br><span style="font-size:8pt;color:#777">Alérgenos: ${a.map(esc_).join(', ')}</span>`:'';
+  const one=k=>{
+    const o=L.mod[k]||{};if(o.hide)return '';
+    if(k.slice(0,2)==='t:'){const t=L.texts[k.slice(2)];return t?`<h2>${esc_(o.title!=null&&o.title!==''?o.title:t.title)}</h2><p>${esc_(t.text).replace(/\n/g,'<br>')}</p>`:''}
+    const m=by.get(k);if(!m)return '';
+    if(k==='hd')return `<p align="center" style="margin:0;letter-spacing:3pt;font-size:10pt">${esc_(m.hn||'').toUpperCase()}</p><h1>${esc_(m.title)}</h1>${m.sub?`<p align="center"><i>${esc_(m.sub)}</i></p>`:''}`;
+    if(k==='ban')return `<p align="center" style="font-size:15pt"><b>${esc_(m.price)}</b> <span style="font-size:9pt">${esc_(o.title||'Menú · IVA incluido')}</span></p>`;
+    if(k==='ft')return `<p align="center" style="font-size:8pt;color:#777">${esc_(m.text)}</p>`;
+    if(!m.rows)return `<p>${esc_(m.def)}</p>`;
+    return `<h2>${esc_(o.title||m.def)}</h2><table width="100%" cellspacing="0" cellpadding="3">${m.rows.map(r=>`<tr><td valign="top"><b>${esc_(r.name)}</b>${r.desc?`<br><i style="color:#666">${esc_(r.desc)}</i>`:''}${alg(r.alg)}</td>${isM?'':`<td align="right" valign="top" width="25%"><b>${esc_(r.price)}</b></td>`}</tr>`).join('')}</table>`;
+  };
+  const body=pages.map(p=>p.mods.map(one).join('')).join('<br clear="all" style="page-break-before:always">');
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc_(c.name||'Carta')}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page{size:21cm 29.7cm;margin:2cm}body{font-family:Georgia,'Times New Roman',serif;font-size:12pt;color:#222}h1{text-align:center;font-size:26pt;color:${ac};margin:4pt 0 8pt}h2{font-size:15pt;color:${ac};border-bottom:1pt solid ${ac};margin:14pt 0 4pt}td{font-size:12pt}</style></head><body>${body}</body></html>`;
+}
+function cartaCsv(c){
+  const {L,pages,by}=cartaPages(c),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',out=[['Apartado','Plato','Descripción','Precio'].map(q).join(';')];
+  const seen=new Set();pages.forEach(p=>p.mods.forEach(k=>{if(seen.has(k))return;seen.add(k);const o=L.mod[k]||{};if(o.hide)return;const m=by.get(k);if(m&&m.rows)m.rows.forEach(r=>out.push([o.title||m.def,r.name,r.desc,c.src==='menu'?'':r.price].map(q).join(';')))}));
+  return '\ufeff'+out.join('\r\n');
+}
+/* ---- Importar una carta o un menú desde un archivo o texto pegado ---- */
+async function zipRead(buf,name){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=buf.byteLength-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const nm=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+    if(nm===name){
+      const lnl=dv.getUint16(off+26,true),lxl=dv.getUint16(off+28,true),st=off+30+lnl+lxl,data=u8.subarray(st,st+csz);
+      if(meth===0)return new TextDecoder().decode(data);
+      const ds=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new TextDecoder().decode(await new Response(ds).arrayBuffer());
+    }
+    p+=46+nl+xl+cl;
+  }
+  return null;
+}
+function xmlText(n){let s='';n.childNodes.forEach(c=>{if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1){const t=c.nodeName;if(t==='w:tab')s+='\t';else if(t==='w:br')s+=' ';else if(t==='w:instrText'||t==='w:delText'){}else s+=xmlText(c)}});return s}
+async function docxText(buf){
+  const x=await zipRead(buf,'word/document.xml');if(!x)throw new Error('docx');
+  const d=new DOMParser().parseFromString(x,'application/xml'),body=d.getElementsByTagName('w:body')[0];if(!body)throw new Error('docx');
+  const out=[];
+  const para=p=>out.push(xmlText(p));
+  [...body.childNodes].forEach(n=>{
+    if(n.nodeName==='w:p')para(n);
+    else if(n.nodeName==='w:tbl')[...n.getElementsByTagName('w:tr')].forEach(tr=>out.push([...tr.childNodes].filter(c=>c.nodeName==='w:tc').map(tc=>xmlText(tc).replace(/\s+/g,' ').trim()).join('\t')));
+  });
+  return out.join('\n');
+}
+async function xlsxText(buf){
+  const ss=await zipRead(buf,'xl/sharedStrings.xml'),sh=await zipRead(buf,'xl/worksheets/sheet1.xml');if(!sh)throw new Error('xlsx');
+  const strs=[];if(ss){const d=new DOMParser().parseFromString(ss,'application/xml');[...d.getElementsByTagName('si')].forEach(si=>strs.push([...si.getElementsByTagName('t')].map(t=>t.textContent).join('')))}
+  const d=new DOMParser().parseFromString(sh,'application/xml'),col=r=>{const m=/^([A-Z]+)/.exec(r||'');return m?m[1].split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1:0};
+  return [...d.getElementsByTagName('row')].map(row=>{const cells=[];[...row.getElementsByTagName('c')].forEach(c=>{const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],is=c.getElementsByTagName('is')[0];
+    cells[col(c.getAttribute('r'))]=t==='s'&&v?strs[+v.textContent]:t==='inlineStr'&&is?[...is.getElementsByTagName('t')].map(x=>x.textContent).join(''):v?v.textContent:''});
+    return Array.from(cells,x=>x==null?'':String(x)).join('\t')}).join('\n');
+}
+async function fileToText(f){
+  const n=(f.name||'').toLowerCase();
+  if(n.endsWith('.docx'))return docxText(await f.arrayBuffer());
+  if(n.endsWith('.xlsx'))return xlsxText(await f.arrayBuffer());
+  if(n.endsWith('.pdf')||/\.(png|jpe?g|webp|heic)$/.test(n))throw new Error('formato');
+  let t=await f.text();
+  if(/\.html?$/.test(n)){const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('br,p,div,li,tr,h1,h2,h3,h4').forEach(e=>e.append('\n'));d.querySelectorAll('td,th').forEach(e=>e.append('\t'));t=d.body.textContent}
+  if(/\.csv$/.test(n)){const sep=(t.split(';').length>t.split(',').length)?';':',';t=t.split(/\r?\n/).map(l=>{const o=[];let cur='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===sep&&!q){o.push(cur);cur=''}else cur+=ch}o.push(cur);return o.join('\t')}).join('\n')}
+  return t;
+}
+const IMP_SEC=(h,menu)=>{
+  const n=normS(h);
+  const M=menu?{ent:'Entrantes',pri:'Primeros',seg:'Segundos',pos:'Postres',beb:'Bebida',gua:'Guarniciones'}:{ent:'Entrantes y primeros',pri:'Primeros',seg:'Segundos',pos:'Postres',beb:'',gua:'Guarniciones'};
+  if(/entrante|aperitiv|para (picar|compartir)|tapas?\b|raciones/.test(n))return M.ent;
+  if(/primer/.test(n))return M.pri;
+  if(/segund|principal|carnes?|pescados?|mar y tierra/.test(n))return M.seg;
+  if(/postre|dulce|helado/.test(n))return M.pos;
+  if(/guarnici/.test(n))return M.gua;
+  if(!menu){if(/^(vinos? )?tintos?$/.test(n))return 'Vinos tintos';if(/^(vinos? )?blancos?$/.test(n))return 'Vinos blancos';if(/^(vinos? )?rosados?$/.test(n))return 'Vinos rosados';if(/^cavas?$/.test(n))return 'Cavas'}
+  if(menu&&/bebida|vino|agua|cafe/.test(n))return M.beb;
+  return h.replace(/[:.\s]+$/,'').replace(/^./,x=>x.toUpperCase()).toLowerCase().replace(/^./,x=>x.toUpperCase());
+};
+function fmtP(v){const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?eur(x):''}
+function parseCartaText(text,kind){
+  const isM=kind==='menu',lines=text.replace(/\u00a0/g,' ').split(/\r?\n/).map(l=>l.replace(/\s+$/,'')).filter(l=>l.trim());
+  const out={items:[],mprice:''};let sec='';
+  const NUM='\\d{1,4}(?:[.,]\\d{1,2})?';
+  const two=new RegExp('^(.*?)\\s*(?:[.·…_\\-–—]{2,}|\\s{2,}|\\t|\\s)\\s*('+NUM+')\\s*(?:€|eur(?:os)?)?\\s*[/|]\\s*('+NUM+')\\s*(?:€|eur(?:os)?)?\\s*$','i');
+  const one=new RegExp('^(.*?)(\\s*[.·…_\\-–—]{2,}\\s*|\\s{2,}|\\t+|\\s+-\\s+|\\s+)('+NUM+')\\s*(€|eur(?:os)?)?\\s*$','i');
+  const HEAD=/^(entrantes?|bebida|aperitivos?|primeros?|segundos?|postres?|principales?|ensaladas?|carnes?|pescados?|arroces?|pastas?|sopas?|guarniciones|sugerencias|para compartir|tapas|raciones|bocadillos|bebidas|vinos?|tintos?|blancos?|rosados?|cavas?|espumosos?|champ[aá]n|caf[eé]s?|infusiones|cervezas?|refrescos?|aguas?|licores|digestivos|licores y destilados|cocktails?|c[oó]cteles|vinos? (tintos?|blancos?|rosados?)|carta de vinos)\s*:?$/i;
+  const prevItem=()=>out.items[out.items.length-1];
+  let hdr=null;
+  lines.forEach((raw,ix)=>{
+    let line=raw.trim();
+    if(raw.includes('\t')){ // tabla: columnas
+      const c=raw.split('\t').map(x=>x.trim());
+      if(!hdr&&c.length>1&&c.some(x=>/^(precio|pvp|importe)$/i.test(x))&&c.some(x=>/^(plato|nombre|producto|art[ií]culo|descripci[oó]n)$/i.test(x))){hdr=c.map(x=>normS(x));return}
+      if(hdr){const g=re=>{const i=hdr.findIndex(h=>re.test(h));return i<0?'':(c[i]||'')};
+        const nm=g(/^(plato|nombre|producto|articulo)$/),pr=g(/^(precio|pvp|importe)$/),ds=g(/^descripcion$/),sc=g(/^(apartado|seccion|categoria|grupo|tipo)$/);
+        if(sc)sec=IMP_SEC(sc,isM);if(nm){out.items.push({sec:sec||(isM?'Otros':'Otras propuestas'),name:nm,price:isM?'':fmtP(pr)||pr,desc:ds});}return}
+      const cells=c.filter(Boolean);
+      if(cells.length===1){line=cells[0]}
+      else if(cells.length>1){const last=cells[cells.length-1];const pm=new RegExp('^'+NUM+'\\s*(€|eur(?:os)?)?$','i').test(last);
+        if(pm){out.items.push({sec:sec||(isM?'Otros':'Otras propuestas'),name:cells[0],price:isM?'':fmtP(last),desc:cells.slice(1,-1).join(' · ')});return}
+        line=cells.join(' ')}
+      else return;
+    }
+    if(isM){const mp=/^(.*men[uú].*?)[\s:.\-–—]*(\d{1,3}(?:[.,]\d{1,2})?)\s*(€|eur(?:os)?)?\s*$/i.exec(line);if(mp&&!out.mprice&&/(€|eur|precio|men[uú])/i.test(line)){out.mprice=fmtP(mp[2]);return}}
+    let m=two.exec(line);
+    if(m&&m[1].trim()&&!isM){out.items.push({sec:sec||'Otras propuestas',name:m[1].replace(/[\s.·…_\-–—:]+$/,''),price:'Copa '+fmtP(m[2])+' · Botella '+fmtP(m[3]),desc:''});return}
+    m=one.exec(line);
+    if(m&&m[1].trim()){
+      const sep=m[2],hasDec=/[.,]\d/.test(m[3]),hasEur=!!m[4],leader=/[.·…_\-–—]{2,}|\t|\s{2,}|\s-\s/.test(sep);
+      if(hasEur||hasDec||leader){const nm=m[1].replace(/[\s.·…_\-–—:]+$/,'');if(nm){out.items.push({sec:sec||(isM?'Otros':'Otras propuestas'),name:nm,price:isM?'':fmtP(m[3]),desc:''});return}}
+    }
+    // sin precio: apartado, descripción o plato de menú
+    const letters=line.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,''),up=letters.length>2&&letters.replace(/[^A-ZÁÉÍÓÚÑ]/g,'').length/letters.length>.7;
+    const nxt=lines[ix+1]||'',nxtPrice=one.test(nxt.trim())||two.test(nxt.trim())||nxt.includes('\t');
+    const isHead=HEAD.test(line)&&line.length<=40||up&&line.length<=45||/:$/.test(line)&&line.length<=45||(!isM&&line.length<=30&&!/^[a-zñáéíóú]/.test(line)&&nxtPrice&&!prevItem());
+    if(isHead){sec=IMP_SEC(line,isM);return}
+    if(isM){out.items.push({sec:sec||'Otros',name:line.replace(/^[-•*·]\s*/,''),price:'',desc:''});return}
+    const pi=prevItem();if(pi&&!pi.desc)pi.desc=line.replace(/^[-•*·(]\s*/,'').replace(/\)$/,'');else if(pi)pi.desc+=' '+line;else sec=IMP_SEC(line,isM);
+  });
+  return out;
+}
+function cartaImportDlg(c,done){
+  const isM=c.src==='menu';
+  modal(`<h2>📥 Importar ${isM?'el menú':'la carta'} desde un archivo</h2><p style="margin-top:0">Elige un archivo <b>Word (.docx)</b>, <b>Excel (.xlsx)</b>, <b>CSV</b> o <b>texto (.txt)</b>, o pega aquí el texto. Detecto los apartados (primeros, segundos, postres…), los platos y los precios, y después puedes corregirlo todo.</p>
+  <input type="file" id="im_f" accept=".docx,.xlsx,.csv,.txt,.html,.htm">
+  <label class="fl"><span>…o pega el texto</span><textarea id="im_t" rows="7" placeholder="ENTRANTES&#10;Croquetas caseras ........ 9,50 €&#10;Ensalada de la casa ........ 8 €&#10;&#10;SEGUNDOS&#10;Merluza a la plancha ........ 16 €"></textarea></label>
+  <p class="muted" style="font-size:12px;margin:0 0 8px">Un PDF o una foto no se pueden leer aquí: ábrelo, copia el texto y pégalo en el cuadro, o guárdalo como Word.</p>
+  <div id="im_r"></div><div class="row end"><button class="sec" data-act="cancel">Cancelar</button><button class="sec" id="im_a">🔍 Leer</button><button data-act="ok" id="im_ok" disabled>Importar</button></div>`);
+  let res=null;
+  const show=r=>{
+    res=r;const secs=[...new Set(r.items.map(i=>i.sec))];
+    $('#im_r').innerHTML=r.items.length?`<div class="sum"><b>${r.items.length} platos en ${secs.length} apartado(s)</b>${r.mprice?` · precio del menú ${esc_(r.mprice)}`:''}<br>${secs.map(s=>`<b>${esc_(s)}</b>: ${r.items.filter(i=>i.sec===s).slice(0,4).map(i=>esc_(i.name)+(i.price?' ('+esc_(i.price)+')':'')).join(', ')}${r.items.filter(i=>i.sec===s).length>4?'…':''}`).join('<br>')}</div>`:'<p class="empty">No he encontrado platos. Revisa el texto: cada plato en su línea con el precio al final.</p>';
+    $('#im_ok').disabled=!r.items.length;
+  };
+  const read=async()=>{
+    let t=$('#im_t').value;const f=$('#im_f').files[0];
+    if(f){try{t=await fileToText(f);$('#im_t').value=t}catch(e){toast(e.message==='formato'?'Ese formato no se puede leer: pega el texto o guárdalo como Word':'No pude leer ese archivo');return}}
+    if(!t.trim()){toast('Elige un archivo o pega el texto');return}
+    show(parseCartaText(t,c.src==='menu'?'menu':c.src==='bod'?'bebidas':'platos'));
+  };
+  $('#im_f').onchange=read;$('#im_a').onclick=read;
+  $('#box').onclick=e=>{const a=e.target.dataset.act;if(a==='cancel')closeModal();else if(a==='ok'&&res){
+    res.items.forEach(i=>c.extra.push({id:uid(),sec:i.sec,name:i.name,price:i.price,desc:i.desc}));
+    if(res.mprice){c.ov=c.ov||{};c.ov.mprice={price:res.mprice}}
+    save();closeModal();toast(res.items.length+' líneas importadas');done()}};
+}
+
+/* ---- Lista de cartas y menús ---- */
+let crtId=null;
+function docNew(kind,name,menu){
+  const d=Object.assign({},CARTA_DEF,{id:uid(),name,kind,src:DOC_KINDS[kind][1],menu:menu||'',title:name,perPage:kind!=='menu',cols:1,excl:{},ov:{},extra:[],lay:{}},kind==='menu'?{}:{sel:{}});
+  S.cartas.push(d);save();return d;
+}
+function vCartas(){
+  S.cartas=S.cartas||[];
+  const c=find(S.cartas,crtId);if(crtId&&c)return cartaEditor(c);crtId=null;
+  const L=S.cartas.slice().sort(byName);
+  $('#main').innerHTML=`<div class="bar"><h2>Cartas y menús para imprimir</h2></div>
+  <div class="card"><p style="margin-top:0">Cada <b>carta</b> y cada <b>menú</b> es un documento con su propio nombre. Puedes tener varias (carta de verano, carta de vinos, menú infantil, menú de grupos…), <b>editarlas</b> antes de imprimir y sacar <b>una hoja por apartado</b> (primeros, segundos, postres, vinos tintos, blancos, cavas…). Solo salen precios de venta, nunca costes.</p>
+  <div class="row" style="flex-wrap:wrap"><button id="n_pl">➕ Carta de platos</button><button id="n_bd">➕ Carta de bebidas</button><button id="n_mn">➕ Menú</button></div></div>
+  ${L.length?`<div class="grid">${L.map(d=>`<div class="card" style="margin:0"><small class="muted">${DOC_KINDS[d.kind]?DOC_KINDS[d.kind][0]:'Carta'}${d.kind==='menu'&&find(S.menu,d.menu)?' · '+esc_(find(S.menu,d.menu).name):''}</small><h3 style="margin:2px 0 8px">${esc_(d.name||'Sin nombre')}</h3><div class="row" style="flex-wrap:wrap;margin:0"><button data-ed="${d.id}">✏️ Editar</button><button class="sec" data-pr="${d.id}">🖨 Imprimir</button><button class="sec" data-du="${d.id}" title="Duplicar">⧉</button><button class="x" data-dl="${d.id}" title="Eliminar">🗑</button></div></div>`).join('')}</div>`:'<p class="empty">Todavía no has creado ninguna. Empieza con uno de los botones de arriba.</p>'}`;
+  const ask2=(t,def)=>{const v=prompt(t,def||'');return v&&v.trim()?v.trim():null};
+  $('#n_pl').onclick=()=>{const n=ask2('Nombre de la carta','Carta de platos');if(n){crtId=docNew('platos',n).id;vCartas()}};
+  $('#n_bd').onclick=()=>{const n=ask2('Nombre de la carta de bebidas','Carta de vinos y bebidas');if(n){crtId=docNew('bebidas',n).id;vCartas()}};
+  $('#n_mn').onclick=()=>{
+    if(!S.menu.length){toast('Primero crea un menú en «Menús»');return}
+    modal(`<h2>Nuevo menú imprimible</h2><label class="fl"><span>Menú</span><select id="nm_m">${S.menu.slice().sort(byName).map(m=>`<option value="${m.id}">${esc_(m.name)}</option>`).join('')}</select></label><label class="fl"><span>Nombre del documento</span><input id="nm_n"></label><div class="row end"><button class="sec" data-act="cancel">Cancelar</button><button data-act="ok">Crear</button></div>`);
+    const sel=$('#nm_m'),nm=$('#nm_n');const fill=()=>nm.value=(find(S.menu,sel.value)||{}).name||'';fill();sel.onchange=fill;
+    $('#box').onclick=e=>{const a=e.target.dataset.act;if(a==='cancel')closeModal();else if(a==='ok'){const n=nm.value.trim()||'Menú';const d=docNew('menu',n,sel.value);crtId=d.id;closeModal();vCartas()}};
+  };
+  $('#main').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.ed||b.dataset.pr||b.dataset.du||b.dataset.dl;if(!id)return;const d=find(S.cartas,id);if(!d)return;
+    if(b.dataset.ed){crtId=id;vCartas()}
+    else if(b.dataset.pr)printHtml(cartaHtml(d),'a4');
+    else if(b.dataset.du){const k=JSON.parse(JSON.stringify(d));k.id=uid();k.name=(d.name||'Carta')+' (copia)';k.title=k.name;S.cartas.push(k);save();toast('Duplicada');vCartas()}
+    else if(b.dataset.dl){if(await ask('¿Eliminar «'+(d.name||'')+'»? Los platos y menús originales no se tocan.')){S.cartas=S.cartas.filter(x=>x.id!==id);save();vCartas()}}};
+}
+/* ---- Editor de una carta o menú ---- */
+function cartaEditor(c){
+  const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'#a8843c';
+  c.excl=c.excl||{};c.ov=c.ov||{};c.extra=toArr(c.extra);
+  const kindL=DOC_KINDS[c.kind]?DOC_KINDS[c.kind][0]:'Carta';
+  $('#main').innerHTML=`<style>.dz{min-height:44px;border:1px dashed #9aa5b1;border-radius:8px;padding:4px}.ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 6px;margin:3px 0;border-radius:8px;background:rgba(127,127,127,.14)}.ch.ph{background:rgba(52,152,219,.25);border:1px dashed #3498db}.ch .dh{cursor:grab;touch-action:none;font-size:20px;padding:0 6px;user-select:none}.ch input,.ch textarea{flex:1 1 120px;width:auto;margin:0}.ch button{width:auto;padding:4px 8px;margin:0}
+  .ir2{display:grid;grid-template-columns:28px 1.6fr 1fr 1.4fr 34px;gap:4px;align-items:center;margin-bottom:4px}.ir2 input{padding:6px}.ir2.off input[type=text]{opacity:.45}@media(max-width:700px){.ir2{grid-template-columns:28px 1fr 90px 34px}.ir2 .dsc{grid-column:2/-1}}</style>
+  <div class="bar"><button class="sec" id="e_bk">← Cartas y menús</button><h2 style="flex:1 1 200px">✏️ ${esc_(c.name||'Sin nombre')}</h2><button id="c_pr">🖨 Imprimir / PDF</button><button class="sec" id="c_im" title="Rellenar desde un archivo">📥 Importar</button><button class="sec" id="c_dw" title="Se abre y se edita en Word">⬇ Word</button><button class="sec" id="c_dx" title="Se abre y se edita en Excel">⬇ Excel</button></div>
+  <div class="card"><small class="muted">${kindL}${c.kind==='menu'?'':' · se rellena sola con tus platos/bebidas que tienen PVP'}</small>
+  <div class="row" style="flex-wrap:wrap"><label class="fl" style="margin:0;flex:1 1 220px"><span>Nombre de este documento</span><input id="e_nm" value="${esc_(c.name)}"></label>
+  ${c.kind==='menu'?`<label class="fl" style="margin:0;flex:1 1 200px"><span>Menú que se imprime</span><select id="c_menu">${S.menu.slice().sort(byName).map(m=>`<option value="${m.id}" ${m.id===c.menu?'selected':''}>${esc_(m.name)}</option>`).join('')}</select></label>`:''}
+  <label class="fl" style="margin:0;flex:1 1 170px"><span>Diseño</span><select id="c_th"><option value="elegante" ${c.theme==='elegante'?'selected':''}>Elegante (clásico)</option><option value="moderno" ${c.theme==='moderno'?'selected':''}>Moderno oscuro</option><option value="minimal" ${c.theme==='minimal'?'selected':''}>Minimalista</option></select></label>
+  <label class="fl" style="margin:0;flex:0 1 110px"><span>Color</span><input id="c_ac" type="color" value="${hex(c.ac)}"></label></div>
+  <div class="row" style="flex-wrap:wrap"><label class="fl" style="margin:0;flex:1 1 200px"><span>Título en la hoja</span><input id="c_ti" value="${esc_(c.title)}"></label><label class="fl" style="margin:0;flex:1 1 200px"><span>Subtítulo (opcional)</span><input id="c_su" value="${esc_(c.sub)}"></label></div>
+  <label class="fl"><span>Pie de página</span><input id="c_ft" value="${esc_(c.foot)}"></label>
+  <div class="row" style="flex-wrap:wrap;align-items:center"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c_alg" ${c.alg?'checked':''} style="width:auto"> Mostrar alérgenos</label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c_pp" ${c.perPage?'checked':''} style="width:auto"> Una hoja por apartado</label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c_c2" ${+c.cols===2?'checked':''} style="width:auto"> 2 columnas</label>
+  ${c.src==='carta'?`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c_el" ${c.incEla?'checked':''} style="width:auto"> Incluir elaboraciones con PVP</label>`:''}${c.src==='bod'?`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c_ns" ${c.noStock?'checked':''} style="width:auto"> Ocultar lo que no tiene stock</label>`:''}</div></div>
+  <div class="card"><h3 style="margin:0 0 4px">📝 Contenido (edítalo antes de imprimir)</h3><p style="margin:0 0 8px;font-size:13px" class="muted">Marca o desmarca lo que sale. Puedes cambiar el nombre, el precio y añadir una descripción solo para esta hoja: no se modifica el plato original. Deja vacío para usar el texto original.</p><div id="c_rows"></div></div>
+  <div id="c_laycard" class="card"><h3 style="margin:0 0 4px">🧩 Diseño de las páginas</h3><p style="margin:0 0 8px;font-size:13px" class="muted">Arrastra con <b>⠿</b> cada apartado para cambiarlo de orden o de página. 👁 lo oculta, ↔ ancho completo.</p><div id="c_lay"></div></div>
+  <div id="c_pv" style="overflow:hidden;border-radius:8px;border:1px solid #ddd;background:#e9e9e9"></div>`;
+  const prev=()=>{
+    const el=$('#c_pv');el.innerHTML=`<style>#c_pw .cr{margin-bottom:6mm;box-shadow:0 0 0 1px #bbb}</style><div id="c_pw" style="width:182mm;margin:0 auto">${cartaHtml(c)}</div>`;
+    const pw=$('#c_pw');const k=Math.min(1,el.clientWidth/pw.offsetWidth);pw.style.zoom=k;
+  };
+  const rowsDraw=()=>{
+    const R=cartaRows(c),secs=cartaSecKeys(c,R),secOpts=c.src==='carta'?SEC_ORD:c.src==='bod'?BODT.map(t=>BOD_LBL[t]||t):COURSES.map(k=>MENU_CL[k]);
+    const isM=c.src==='menu';
+    $('#c_rows').innerHTML=(c.src==='menu'?`<div class="ir2"><span></span><b>Precio del menú</b><input type="text" data-mp value="${esc_((c.ov.mprice||{}).price||'')}" placeholder="${esc_(find(S.menu,c.menu)&&num(find(S.menu,c.menu).price)>0?eur(num(find(S.menu,c.menu).price)):'sin precio')}"></div>`:'')+
+    (c.sel&&!R.some(r=>!r.hidden)&&R.length?'<p class="sum" style="margin:0 0 8px"><b>Marca los platos que quieres en esta carta.</b> Solo saldrán los marcados. Usa «todos» para marcar un apartado entero.</p>':'')+(R.length>8?'<input id="c_q" placeholder="🔎 Buscar plato…" style="margin-bottom:8px">':'')+
+    (secs.map(s=>`<details open style="margin-bottom:8px"><summary style="font-weight:700;cursor:pointer;color:var(--cafe);display:flex;gap:6px;align-items:center;flex-wrap:wrap">${esc_(s)} <small class="muted">(${R.filter(r=>r.sec===s&&!r.hidden).length}/${R.filter(r=>r.sec===s).length})</small>${c.sel?`<button class="sec" style="width:auto;padding:2px 8px;margin:0" data-sall="${esc_(s)}">todos</button><button class="sec" style="width:auto;padding:2px 8px;margin:0" data-snone="${esc_(s)}">ninguno</button>`:''}</summary>${R.filter(r=>r.sec===s).map(r=>`<div class="ir2 ${r.hidden?'off':''}" data-key="${esc_(r.key)}" data-n="${esc_((r.name+' '+(r.def?r.def.name:'')).toLowerCase())}"><input type="checkbox" data-vis ${r.hidden?'':'checked'} style="width:auto"><input type="text" data-f="name" value="${esc_(r.name===r.def?.name?'':r.name)}" placeholder="${esc_(r.def?r.def.name:'Nombre')}" ${r.extra?'':''}>${isM?'<span></span>':`<input type="text" data-f="price" value="${esc_(r.def&&r.price===r.def.price?'':r.price)}" placeholder="${esc_(r.def?r.def.price:'Precio')}">`}<input type="text" class="dsc" data-f="desc" value="${esc_(r.def&&r.desc===r.def.desc?'':r.desc)}" placeholder="${esc_(r.def&&r.def.desc||'Descripción (opcional)')}">${r.extra?`<button class="x" data-xdel="${esc_(r.id)}">✕</button>`:'<span></span>'}</div>`).join('')}</details>`).join('')||'<p class="empty">No hay elementos con PVP. Añade líneas a mano abajo.</p>')+
+    `<div class="row" style="flex-wrap:wrap;align-items:center"><select id="x_sec" style="flex:0 1 220px">${secOpts.map(o=>`<option>${esc_(o)}</option>`).join('')}</select><button class="sec" id="x_add">➕ Añadir línea a mano</button></div>`;
+  };
+  const cntTxt=d=>'('+d.querySelectorAll('[data-vis]:checked').length+'/'+d.querySelectorAll('[data-vis]').length+')';
+  const rowsEv=()=>{
+    const host=$('#c_rows');
+    host.oninput=e=>{const t=e.target,row=t.closest('[data-key]');if(t.id==='c_q'){const q=t.value.trim().toLowerCase();host.querySelectorAll('.ir2[data-key]').forEach(r=>{r.style.display=!q||(r.dataset.n||'').includes(q)?'':'none'});return}
+      if(t.dataset.mp!==undefined){c.ov.mprice={price:t.value};save();prev();return}
+      if(!row)return;const key=row.dataset.key;
+      if(key.slice(0,2)==='x:'){const x=c.extra.find(z=>'x:'+z.id===key);if(x){x[t.dataset.f]=t.value;save();prev()}return}
+      if(!t.dataset.f)return;const o=c.ov[key]=c.ov[key]||{};o[t.dataset.f]=t.value;save();prev()};
+    host.onchange=e=>{const t=e.target;if(t.dataset.vis===undefined)return;const row=t.closest('[data-key]');if(c.sel)c.sel[row.dataset.key]=t.checked?1:0;else c.excl[row.dataset.key]=t.checked?0:1;row.classList.toggle('off',!t.checked);save();prev();drawLay();const sm=row.closest('details').querySelector('summary small');if(sm)sm.textContent=cntTxt(row.closest('details'))};
+    host.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.sall!==undefined||b.dataset.snone!==undefined){e.preventDefault();const sec=b.dataset.sall!==undefined?b.dataset.sall:b.dataset.snone,on=b.dataset.sall!==undefined;cartaRows(c).filter(r=>r.sec===sec&&!r.extra).forEach(r=>{c.sel[r.key]=on?1:0});save();rowsDraw();prev();return}
+      if(b.dataset.xdel){c.extra=c.extra.filter(x=>x.id!==b.dataset.xdel);save();rowsDraw();prev();drawLay()}
+      else if(b.id==='x_add'){c.extra.push({id:uid(),sec:$('#x_sec').value,name:'Nuevo plato',price:'',desc:''});save();rowsDraw();prev();drawLay()}};
+  };
+  const chip=(k,L,by)=>{
+    const o=L.mod[k]||{},isT=k.slice(0,2)==='t:',m=by.get(k),t=isT?L.texts[k.slice(2)]:null,fixed=k==='hd'||k==='ft'||k==='ban'||k==='vacio';
+    const def=isT?t.title:(m?m.def:k);
+    return `<div class="ch" data-k="${esc_(k)}"><span class="dh" title="Arrastrar">⠿</span>${k==='hd'||k==='ft'?`<b style="flex:1">${esc_(def)}</b>`:`<input data-tt="${esc_(k)}" value="${esc_(o.title!=null?o.title:'')}" placeholder="${esc_(def)}">`}<button class="sec" data-hide="${esc_(k)}" title="Mostrar / ocultar">${o.hide?'🚫':'👁'}</button>${fixed?'':`<button class="sec" data-full="${esc_(k)}" title="Ancho completo" style="${o.full?'outline:2px solid #3498db':''}">↔</button>`}${isT?`<button class="x" data-deltext="${esc_(k.slice(2))}">✕</button><textarea data-tx="${esc_(k.slice(2))}" rows="2" style="flex:1 1 100%" placeholder="Texto…">${esc_(t.text)}</textarea>`:''}</div>`;
+  };
+  const drawLay=()=>{
+    $('#c_laycard').style.display=c.perPage?'none':'';
+    if(c.perPage)return;
+    const mods=cartaMods(c),L=layOf(c,mods),by=new Map(mods.map(m=>[m.k,m]));
+    $('#c_lay').innerHTML=L.pages.map((p,pi)=>`<div class="card" style="padding:8px"><div class="row" style="margin:0 0 4px;align-items:center;flex-wrap:wrap"><b style="flex:1">Página ${pi+1}</b><button class="sec" data-cols="${pi}" style="width:auto">${p.cols===2?'2 columnas':'1 columna'}</button>${L.pages.length>1?`<button class="x" data-delpage="${pi}">✕</button>`:''}</div><div class="dz" data-pi="${pi}">${p.mods.map(k=>chip(k,L,by)).join('')}</div></div>`).join('')+`<div class="row"><button class="sec" id="c_ap" style="width:auto">+ Página</button><button class="sec" id="c_at" style="width:auto">+ Texto libre</button><button class="sec" id="c_rl" style="width:auto">↺ Orden automático</button></div>`;
+  };
+  const lay=$('#c_lay');
+  dragSort(lay,()=>{
+    const L=layOf(c,cartaMods(c));
+    L.pages=[...lay.querySelectorAll('.dz')].map((dz,i)=>({cols:(L.pages[i]||{}).cols||1,mods:[...dz.querySelectorAll('.ch:not(.ph)')].map(x=>x.dataset.k)}));
+    save();drawLay();prev();
+  });
+  lay.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const L=layOf(c,cartaMods(c));
+    if(b.dataset.hide){const o=L.mod[b.dataset.hide]=L.mod[b.dataset.hide]||{};o.hide=!o.hide}
+    else if(b.dataset.full){const o=L.mod[b.dataset.full]=L.mod[b.dataset.full]||{};o.full=!o.full}
+    else if(b.dataset.cols!=null){const p=L.pages[+b.dataset.cols];p.cols=p.cols===2?1:2}
+    else if(b.dataset.delpage!=null){const i=+b.dataset.delpage,p=L.pages.splice(i,1)[0];L.pages[Math.max(0,i-1)].mods.push(...p.mods)}
+    else if(b.dataset.deltext){delete L.texts[b.dataset.deltext];L.pages.forEach(p=>{p.mods=p.mods.filter(k=>k!=='t:'+b.dataset.deltext)})}
+    else if(b.id==='c_ap')L.pages.push({cols:L.pages[L.pages.length-1].cols,mods:[]});
+    else if(b.id==='c_at'){const id=uid();L.texts[id]={title:'Sugerencias del chef',text:'Pregunta por nuestras sugerencias fuera de carta.'};L.pages[L.pages.length-1].mods.push('t:'+id)}
+    else if(b.id==='c_rl'){delete c.lay[c.src]}
+    else return;
+    save();drawLay();prev();
+  };
+  lay.oninput=e=>{
+    const t=e.target,L=layOf(c,cartaMods(c));
+    if(t.dataset.tt!=null){const o=L.mod[t.dataset.tt]=L.mod[t.dataset.tt]||{};o.title=t.value}
+    else if(t.dataset.tx){L.texts[t.dataset.tx].text=t.value}
+    else return;
+    save();prev();
+  };
+  const upd=(k,v,redraw)=>{c[k]=v;save();if(redraw){rowsDraw();}drawLay();prev()};
+  $('#e_bk').onclick=()=>{crtId=null;vCartas()};
+  $('#e_nm').oninput=e=>{c.name=e.target.value;save();$('#main h2').textContent='✏️ '+(c.name||'Sin nombre')};
+  const cm=$('#c_menu');if(cm)cm.onchange=e=>{c.menu=e.target.value;if(c.ov)c.ov.mprice=null;c.excl={};c.ov={};const m=find(S.menu,c.menu);if(m&&(!c.title||c.title===c.name)){c.title=m.name}save();cartaEditor(c)};
+  $('#c_th').onchange=e=>upd('theme',e.target.value);$('#c_ac').oninput=e=>upd('ac',e.target.value);
+  $('#c_ti').oninput=e=>upd('title',e.target.value);$('#c_su').oninput=e=>upd('sub',e.target.value);$('#c_ft').oninput=e=>upd('foot',e.target.value);
+  $('#c_alg').onchange=e=>upd('alg',e.target.checked);
+  $('#c_pp').onchange=e=>upd('perPage',e.target.checked);
+  $('#c_c2').onchange=e=>{c.cols=e.target.checked?2:1;const L=c.lay&&c.lay[c.src];if(L&&L.pages)L.pages.forEach(p=>p.cols=c.cols);save();drawLay();prev()};
+  const el=$('#c_el');if(el)el.onchange=e=>upd('incEla',e.target.checked,true);
+  const ns=$('#c_ns');if(ns)ns.onchange=e=>upd('noStock',e.target.checked,true);
+  $('#c_pr').onclick=()=>printHtml(cartaHtml(c),'a4');
+  $('#c_im').onclick=()=>cartaImportDlg(c,()=>{rowsDraw();prev();drawLay()});
+  $('#c_dw').onclick=()=>dlFile(docFile(c,'doc'),'application/msword',cartaWord(c));
+  $('#c_dx').onclick=()=>dlFile(docFile(c,'csv'),'text/csv;charset=utf-8',cartaCsv(c));
+  rowsDraw();rowsEv();drawLay();prev();
+}
+
 function layOf(c,mods){
   c.lay=c.lay||{};
   let L=c.lay[c.src];
@@ -3981,17 +4381,6 @@ function layOf(c,mods){
     else if(k==='ft')last.mods.push(k);
     else{const i=last.mods.indexOf('ft');if(i>=0)last.mods.splice(i,0,k);else last.mods.push(k)}});
   return L;
-}
-function cartaHtml(c){
-  const mods=cartaMods(c),L=layOf(c,mods),by=new Map(mods.map(m=>[m.k,m]));
-  const span=['hd','ft','ban'];
-  const rm=k=>{
-    const o=L.mod[k]||{};if(o.hide)return '';let h;
-    if(k.slice(0,2)==='t:'){const t=L.texts[k.slice(2)];if(!t)return '';h=`<div class="xsec"><div class="xsh">${esc_(o.title!=null&&o.title!==''?o.title:t.title)}</div><div class="id" style="font-size:13px;line-height:1.55">${esc_(t.text).replace(/\n/g,'<br>')}</div></div>`}
-    else{const m=by.get(k);if(!m)return '';h=m.render(o.title)}
-    return (o.full||span.includes(k))?`<div style="column-span:all">${h}</div>`:h;
-  };
-  return `<div class="crw">${cartaCss(c)}${L.pages.map(p=>`<div class="cr"><div style="column-count:${p.cols===2?2:1};column-gap:12mm">${p.mods.map(rm).join('')}</div></div>`).join('')}</div>`;
 }
 function dragSort(root,onDrop){
   root.addEventListener('pointerdown',e=>{
@@ -4012,73 +4401,6 @@ function dragSort(root,onDrop){
     const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);g.remove();ph.parentNode.insertBefore(it,ph);it.style.display='';ph.remove();onDrop()};
     document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
   });
-}
-function codCarta(){
-  const c=cartaCfg();
-  const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'#a8843c';
-  $('#cb').innerHTML=`<style>.dz{min-height:44px;border:1px dashed #9aa5b1;border-radius:8px;padding:4px}.ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 6px;margin:3px 0;border-radius:8px;background:rgba(127,127,127,.14)}.ch.ph{background:rgba(52,152,219,.25);border:1px dashed #3498db}.ch .dh{cursor:grab;touch-action:none;font-size:20px;padding:0 6px;user-select:none}.ch input,.ch textarea{flex:1 1 120px;width:auto;margin:0}.ch button{width:auto;padding:4px 8px;margin:0}</style>
-  <div class="card"><p style="margin-top:0">Diseña una <b>carta, menú o carta de bebidas</b> con aspecto moderno para enseñar al cliente. Solo salen los <b>precios de venta</b> (nunca costes ni márgenes).</p>
-  <div class="row" style="flex-wrap:wrap"><label class="fl" style="margin:0;flex:1 1 170px"><span>Qué imprimir</span><select id="c_src"><option value="carta" ${c.src==='carta'?'selected':''}>Carta de platos</option><option value="menu" ${c.src==='menu'?'selected':''}>Un menú</option><option value="bod" ${c.src==='bod'?'selected':''}>Carta de bebidas (bodega)</option></select></label>
-  ${c.src==='menu'?`<label class="fl" style="margin:0;flex:1 1 170px"><span>Menú</span><select id="c_menu">${S.menu.slice().sort(byName).map(m=>`<option value="${m.id}" ${m.id===c.menu?'selected':''}>${esc_(m.name)}</option>`).join('')}</select></label>`:''}
-  <label class="fl" style="margin:0;flex:1 1 170px"><span>Diseño</span><select id="c_th"><option value="elegante" ${c.theme==='elegante'?'selected':''}>Elegante (clásico)</option><option value="moderno" ${c.theme==='moderno'?'selected':''}>Moderno oscuro</option><option value="minimal" ${c.theme==='minimal'?'selected':''}>Minimalista</option></select></label>
-  <label class="fl" style="margin:0;flex:0 1 110px"><span>Color</span><input id="c_ac" type="color" value="${hex(c.ac)}"></label></div>
-  <div class="row" style="flex-wrap:wrap"><label class="fl" style="margin:0;flex:1 1 200px"><span>Título (opcional)</span><input id="c_ti" value="${esc_(c.title)}"></label><label class="fl" style="margin:0;flex:1 1 200px"><span>Subtítulo (opcional)</span><input id="c_su" value="${esc_(c.sub)}"></label></div>
-  <label class="fl"><span>Pie de página</span><input id="c_ft" value="${esc_(c.foot)}"></label>
-  <div class="row" style="flex-wrap:wrap;align-items:center"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c_alg" ${c.alg?'checked':''} style="width:auto"> Mostrar alérgenos</label>${c.src==='carta'?`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c_el" ${c.incEla?'checked':''} style="width:auto"> Incluir elaboraciones con PVP</label>`:''}${c.src==='bod'?`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c_ns" ${c.noStock?'checked':''} style="width:auto"> Ocultar lo que no tiene stock</label>`:''}</div></div>
-  <div class="card"><h3 style="margin:0 0 4px">🧩 Diseño de las páginas</h3><p style="margin:0 0 8px;font-size:13px" class="muted">Cada apartado es un módulo: arrástralo con <b>⠿</b> para cambiarlo de orden o de página. 👁 lo oculta, ↔ lo pone a ancho completo, y puedes cambiar su título. Cada página puede tener 1 o 2 columnas.</p><div id="c_lay"></div></div>
-  <div class="row"><button id="c_pr">🖨 Imprimir / guardar PDF</button></div><div id="c_pv" style="overflow:hidden;border-radius:8px;border:1px solid #ddd;background:#e9e9e9"></div>`;
-  const prev=()=>{
-    const el=$('#c_pv');el.innerHTML=`<style>#c_pw .cr{margin-bottom:6mm;box-shadow:0 0 0 1px #bbb}</style><div id="c_pw" style="width:182mm;margin:0 auto">${cartaHtml(c)}</div>`;
-    const pw=$('#c_pw'),pages=[...pw.querySelectorAll('.cr')];
-    document.querySelectorAll('#c_lay [data-warn]').forEach((w,i)=>{w.textContent=pages[i]&&pages[i].offsetHeight>1020?'⚠ No cabe en una hoja':''});
-    const k=Math.min(1,el.clientWidth/pw.offsetWidth);pw.style.zoom=k;
-  };
-  const upd=(k,v)=>{c[k]=v;save();prev();if(k==='alg'||k==='incEla'||k==='noStock'||k==='title'||k==='sub'||k==='foot')drawLay()};
-  const chip=(k,L,by)=>{
-    const o=L.mod[k]||{},isT=k.slice(0,2)==='t:',m=by.get(k),t=isT?L.texts[k.slice(2)]:null,fixed=k==='hd'||k==='ft'||k==='ban'||k==='vacio';
-    const def=isT?t.title:(m?m.def:k);
-    return `<div class="ch" data-k="${esc_(k)}"><span class="dh" title="Arrastrar">⠿</span>${k==='hd'||k==='ft'?`<b style="flex:1">${esc_(def)}</b>`:`<input data-tt="${esc_(k)}" value="${esc_(o.title!=null?o.title:'')}" placeholder="${esc_(def)}">`}<button class="sec" data-hide="${esc_(k)}" title="Mostrar / ocultar">${o.hide?'🚫':'👁'}</button>${fixed?'':`<button class="sec" data-full="${esc_(k)}" title="Ancho completo" style="${o.full?'outline:2px solid #3498db':''}">↔</button>`}${isT?`<button class="x" data-deltext="${esc_(k.slice(2))}">✕</button><textarea data-tx="${esc_(k.slice(2))}" rows="2" style="flex:1 1 100%" placeholder="Texto…">${esc_(t.text)}</textarea>`:''}</div>`;
-  };
-  const drawLay=()=>{
-    const mods=cartaMods(c),L=layOf(c,mods),by=new Map(mods.map(m=>[m.k,m]));
-    $('#c_lay').innerHTML=L.pages.map((p,pi)=>`<div class="card" style="padding:8px"><div class="row" style="margin:0 0 4px;align-items:center;flex-wrap:wrap"><b style="flex:1">Página ${pi+1} <small class="muted" data-warn style="color:#e67e22"></small></b><button class="sec" data-cols="${pi}" style="width:auto">${p.cols===2?'2 columnas':'1 columna'}</button>${L.pages.length>1?`<button class="x" data-delpage="${pi}">✕</button>`:''}</div><div class="dz" data-pi="${pi}">${p.mods.map(k=>chip(k,L,by)).join('')}</div></div>`).join('')+`<div class="row"><button class="sec" id="c_ap" style="width:auto">+ Página</button><button class="sec" id="c_at" style="width:auto">+ Texto libre</button><button class="sec" id="c_rl" style="width:auto">↺ Orden automático</button></div>`;
-    prev();
-  };
-  const lay=$('#c_lay');
-  dragSort(lay,()=>{
-    const L=layOf(c,cartaMods(c));
-    L.pages=[...lay.querySelectorAll('.dz')].map((dz,i)=>({cols:(L.pages[i]||{}).cols||1,mods:[...dz.querySelectorAll('.ch:not(.ph)')].map(x=>x.dataset.k)}));
-    save();drawLay();
-  });
-  lay.onclick=e=>{
-    const b=e.target.closest('button');if(!b)return;const L=layOf(c,cartaMods(c));
-    if(b.dataset.hide){const o=L.mod[b.dataset.hide]=L.mod[b.dataset.hide]||{};o.hide=!o.hide}
-    else if(b.dataset.full){const o=L.mod[b.dataset.full]=L.mod[b.dataset.full]||{};o.full=!o.full}
-    else if(b.dataset.cols!=null){const p=L.pages[+b.dataset.cols];p.cols=p.cols===2?1:2}
-    else if(b.dataset.delpage!=null){const i=+b.dataset.delpage,p=L.pages.splice(i,1)[0];L.pages[Math.max(0,i-1)].mods.push(...p.mods)}
-    else if(b.dataset.deltext){delete L.texts[b.dataset.deltext];L.pages.forEach(p=>{p.mods=p.mods.filter(k=>k!=='t:'+b.dataset.deltext)})}
-    else if(b.id==='c_ap')L.pages.push({cols:L.pages[L.pages.length-1].cols,mods:[]});
-    else if(b.id==='c_at'){const id=uid();L.texts[id]={title:'Sugerencias del chef',text:'Pregunta por nuestras sugerencias fuera de carta.'};L.pages[L.pages.length-1].mods.push('t:'+id)}
-    else if(b.id==='c_rl'){delete c.lay[c.src]}
-    else return;
-    save();drawLay();
-  };
-  lay.oninput=e=>{
-    const t=e.target,L=layOf(c,cartaMods(c));
-    if(t.dataset.tt!=null){const o=L.mod[t.dataset.tt]=L.mod[t.dataset.tt]||{};o.title=t.value}
-    else if(t.dataset.tx){L.texts[t.dataset.tx].text=t.value}
-    else return;
-    save();prev();
-  };
-  $('#c_src').onchange=e=>{c.src=e.target.value;save();codCarta()};
-  const cm=$('#c_menu');if(cm){if(!c.menu&&S.menu[0])c.menu=S.menu[0].id;cm.value=c.menu;cm.onchange=e=>{c.menu=e.target.value;save();drawLay()}}else if(c.src==='menu'&&!c.menu&&S.menu[0])c.menu=S.menu[0].id;
-  $('#c_th').onchange=e=>upd('theme',e.target.value);$('#c_ac').oninput=e=>upd('ac',e.target.value);
-  $('#c_ti').oninput=e=>upd('title',e.target.value);$('#c_su').oninput=e=>upd('sub',e.target.value);$('#c_ft').oninput=e=>upd('foot',e.target.value);
-  $('#c_alg').onchange=e=>upd('alg',e.target.checked);
-  const el=$('#c_el');if(el)el.onchange=e=>upd('incEla',e.target.checked);
-  const ns=$('#c_ns');if(ns)ns.onchange=e=>upd('noStock',e.target.checked);
-  $('#c_pr').onclick=()=>printHtml(cartaHtml(c),'a4');
-  drawLay();
 }
 
 /* ---------- Plano de mesas por comedor ---------- */
@@ -4464,6 +4786,7 @@ function tkReset(){tk.invMotivo='';tk.lines=[];tk.mesa='';tk.sala='';tk.mesaN=''
 function salaMesas(s){const n=Math.max(0,Math.min(200,parseInt(s.n)||0));const out=[];for(let i=1;i<=n;i++)out.push((s.pre||'')+i);return out}
 const NOTAS_RAP=['Sin gluten','Alergia a frutos secos','Alergia al marisco','Sin lactosa','Sin huevo','Vegetariano','Poco hecho','Al punto','Muy hecho','Sin cebolla','Para compartir'];
 function tkMesaHtml(){
+  if(tpvCafe())return '';
   const salas=cfgSalas(),W=cfgWaiters();let h='';
   if(salas.length){
     const sa=salas.find(s=>s.name===tk.sala);
@@ -5192,7 +5515,7 @@ function elaSummary(ls,v){
 const GROUPS=[
  {k:'dash',l:'Inicio',subs:[['dash','Inicio',vDash]]},
  {k:'cocina',l:'Cocina',subs:[['ing','Ingredientes',vIng],['ela','Elaboraciones',vEla],['esc','Escandallos',vEsc],['cat','Catálogo',vCat]]},
- {k:'carta',l:'Menús y bodega',subs:[['menu','Menús',vMenu],['bod','Bodega',vBod],['cod','Códigos y cartas',vCod]]},
+ {k:'carta',l:'Menús y bodega',subs:[['menu','Menús',vMenu],['bod','Bodega',vBod],['crt','Cartas imprimibles',vCartas],['cod','Códigos y carteles',vCod]]},
  {k:'tpv',l:'TPV',subs:[['tpv','TPV',vTpv]]},
  {k:'res',l:'Reservas',subs:[['res','Reservas',vRes],['plano','Plano de mesas',vPlano]]},
  {k:'alm',l:'Almacén',subs:[['alm','Almacén y pedidos',vAlm],['buy','Compras por menú',vBuy],['pre','Precios',vPre],['alb','Albaranes',vAlb],['prov','Proveedores',vProv]]},

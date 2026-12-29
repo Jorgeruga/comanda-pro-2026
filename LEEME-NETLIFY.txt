@@ -59,3 +59,20 @@ GRUPO: varios locales con comparativa (ventas, food cost, €/hora, personal, ca
 - Nuevo nombre y logo (icon.svg e iconos PNG), cabecera y fondo naranja, portada del Inicio con fotos (carpeta img/).
 - Para ver el nombre nuevo en el móvil/PC hay que desinstalar la app antigua e instalarla otra vez.
 - Importar datos antiguos: en la app antigua, Datos > "Ver copia de seguridad" (copiar texto) o descargar el .json; en ComandaPro, Datos > "Importar copia".
+
+== v23: Cartas y menús imprimibles ==
+- Nuevo apartado "Menús y bodega > Cartas imprimibles": cada carta (platos o bebidas) y cada menú es un documento con su propio nombre; se puede crear, editar, duplicar, eliminar e imprimir.
+- La carta de platos no incluye bebidas; la carta de bebidas va aparte (vinos tintos, blancos, cavas...). El menú sí lleva sus bebidas.
+- "Una hoja por apartado": primeros, segundos, postres... y cada tipo de vino en su hoja.
+- Antes de imprimir se puede quitar/añadir líneas y cambiar nombre, precio y descripción solo en esa hoja.
+- Los platos cuyo nombre empieza por "Menú" no salen por defecto en la carta de platos (se pueden marcar).
+
+== v24: elegir platos y descargar en Word/Excel ==
+- Cartas de platos y de bebidas: ahora salen SOLO los platos marcados (botones "todos/ninguno" por apartado y buscador).
+- Botones "Word" (.doc) y "Excel" (.csv) en cada carta/menu para editarla fuera de la app.
+
+== v25: TPV por pestañas, modo cafetería e importar cartas ==
+- TPV: pestañas Carta, Menús, Panes y bollería, Bodega y Cafés. En cada escandallo hay un campo "Pestaña de la TPV" (Automática detecta pan, bollería y cafés por el nombre).
+- Iconos: "Ordenar" para arrastrarlos a tu gusto; pulsación larga (unos segundos) para quitar uno; "Restaurar" o editar el plato en Escandallos lo devuelve.
+- Modo cafetería: TPV sencilla, botones grandes, sin mesa y con cobro rápido Efectivo/Tarjeta.
+- Cartas y menús: botón "Importar" (Word .docx, Excel .xlsx, CSV, texto o pegado) que detecta apartados, platos y precios.
