@@ -76,3 +76,8 @@ GRUPO: varios locales con comparativa (ventas, food cost, €/hora, personal, ca
 - Iconos: "Ordenar" para arrastrarlos a tu gusto; pulsación larga (unos segundos) para quitar uno; "Restaurar" o editar el plato en Escandallos lo devuelve.
 - Modo cafetería: TPV sencilla, botones grandes, sin mesa y con cobro rápido Efectivo/Tarjeta.
 - Cartas y menús: botón "Importar" (Word .docx, Excel .xlsx, CSV, texto o pegado) que detecta apartados, platos y precios.
+
+== v26: Sala en la TPV y carpetas de cafetería ==
+- TPV > "Sala": elige comedor o terraza y ves su plano con las mesas por colores (verde libre, rojo ocupada, naranja reservada, azul cobrada hace poco). Al pulsar una mesa: lo pedido, total, si está pagada, abrir en la TPV, cobrar (efectivo o tarjeta), imprimir la cuenta, sentar una reserva o abrir cuenta nueva.
+- Los comedores y terrazas se crean en "⚙ Comedores y terrazas"; el plano se coloca en "✏ Editar plano" (antes Reservas > Plano de mesas).
+- Modo cafetería: pantalla principal con carpetas (Cafés, Infusiones, Cervezas, Refrescos, Aguas, Vinos, Cócteles, Chupitos, Licores, Snacks, Pinchos, Raciones, Platos combinados…). Los productos se colocan solos por nombre o tipo; se cambia con "Carpeta de la TPV" al editar el producto. "⚙ Carpetas" para renombrar, añadir, quitar y ordenar carpetas.

@@ -140,6 +140,8 @@ nav{background:#4a2410}
 .modal{z-index:60}#toast{z-index:70}
 .pb{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pb.hid,.card.hid{opacity:.35;filter:grayscale(1)}.dg{opacity:.55;transform:scale(.96)}.tpved [data-grid]>[data-k]{touch-action:none;cursor:grab;outline:2px dashed #e8791a88;outline-offset:-2px}.tpved .pb{cursor:grab}.mgr{display:flex;flex-direction:column;gap:8px}
 .tcafe .pb{min-height:110px;font-size:17px}.tcafe .pg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.tcafe .pb b{font-size:18px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}.fold{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;border-radius:18px;background:linear-gradient(160deg,#fff3df,#ffd9a8);color:#4a2a17;border:1px solid #f0b46a;box-shadow:0 2px 6px #4a2a1730}.fold:hover{background:linear-gradient(160deg,#ffe9c8,#ffc98a)}.fold i{font-style:normal;font-size:40px;line-height:1}.fold span{font-weight:700;font-size:17px;text-align:center}.fold small{color:#8a5a2b}.fhead{align-self:center;font-size:18px;padding:0 6px}
+.sl-leg{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0;font-size:13px}.sl-leg i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid;vertical-align:-2px;margin-right:4px}
 /* barra de pestañas de trabajo */
 #wsbar{position:sticky;top:0;z-index:30;height:44px;display:flex;align-items:flex-end;gap:3px;padding:4px 8px 0;background:#2a150a;overflow-x:auto;scrollbar-width:none}
 #wsbar::-webkit-scrollbar{display:none}
@@ -1172,7 +1174,7 @@ function vEla(){tableView({title:'Elaboraciones',items:()=>grpSort(S.ela.filter(
 const escFields=()=>[
   {k:'name',l:'Nombre del plato'},
   ...grpFields('esc'),
-  {k:'tpv',l:'Pestaña de la TPV',t:'select',opts:[['auto','Automática'],['carta','Carta'],['pan','Panes y bollería'],['cafe','Cafés']]},
+  {k:'tpv',l:'Carpeta / pestaña de la TPV',t:'select',opts:tpvFoldOpts()},
   {k:'portions',l:'Nº de raciones que salen',t:'number'},
   {k:'pvp',l:'PVP por ración (€, con IVA)',t:'number'},
   {k:'iva',l:'IVA (%)',t:'number'},
@@ -1972,7 +1974,7 @@ const doPais=d=>{for(const p in DOS)if(DOS[p].includes(d))return p;return ''};
 const paisOf=b=>b.pais||(()=>{const o=b.origin||'';for(const p in DOS)if(DOS[p].includes(o))return p;return ''})();
 DLX.dl_do=()=>`<datalist id="dl_do">${Object.keys(DOS).map(p=>DOS[p].map(d=>`<option value="${esc_(d)}">${esc_(p)}</option>`).join('')).join('')}</datalist>`;
 const bodFields=()=>[
-  {k:'name',l:'Nombre'},{k:'ean',l:'Código de barras de la botella (opcional)'},{k:'type',l:'Tipo / apartado',t:'select',opts:BODT},
+  {k:'name',l:'Nombre'},{k:'ean',l:'Código de barras de la botella (opcional)'},{k:'type',l:'Tipo / apartado',t:'select',opts:BODT},{k:'tpv',l:'Carpeta de la TPV (cafetería)',t:'select',opts:tpvFoldOpts()},
   {k:'pais',l:'País (vinos y espumosos)',t:'select',opts:[['','—']].concat(PAISES)},
   {k:'origin',l:'Denominación de origen (D.O.) o región',list:'dl_do'},{k:'maker',l:'Bodega o marca'},{k:'year',l:'Añada'},
   {k:'cl',l:'Formato (cl)',t:'number'},
@@ -2228,7 +2230,7 @@ const mlItem=l=>{
   if(l.kind==='bod'){const bot=l.mode==='botella';return {t:'bod',id:l.id,ser:bot?'botella':'copa',name:x.name+(bot?' (botella)':' (copa)'),price:bot?num(x.pvp):num(x.pvpc)}}
   return {t:'esc',id:l.id,ser:'',name:x.name,price:num(x.pvp)};
 };
-const _drawTk0=drawTk;drawTk=function(){_drawTk0();const el=$('#tk');if(el&&tpvCafe()&&tk.lines.length&&!el.querySelector('#tcash'))el.insertAdjacentHTML('beforeend','<div class="row" style="gap:8px;margin-top:10px"><button id="tcash" style="flex:1;font-size:18px;min-height:68px">💶 Efectivo</button><button id="tcard" class="sec" style="flex:1;font-size:18px;min-height:68px">💳 Tarjeta</button></div>')};
+const _drawTk0=drawTk;drawTk=function(){_drawTk0();const el=$('#tk');if(el&&tpvCafe()&&tkLabel()){const h=el.querySelector('h3');if(h)h.insertAdjacentHTML('afterend','<p class="muted" style="margin:0 0 6px">📍 '+esc_(tkLabel())+'</p>')}if(el&&tpvCafe()&&tk.lines.length&&!el.querySelector('#tcash'))el.insertAdjacentHTML('beforeend','<div class="row" style="gap:8px;margin-top:10px"><button id="tcash" style="flex:1;font-size:18px;min-height:68px">💶 Efectivo</button><button id="tcard" class="sec" style="flex:1;font-size:18px;min-height:68px">💳 Tarjeta</button></div>')};
 /* ---- TPV: pestañas fijas, orden a gusto, quitar con pulsación larga y modo cafetería ---- */
 const TPV_TABS=[['carta','🍽 Carta'],['menus','🍱 Menús'],['pan','🥖 Panes y bollería'],['bod','🍷 Bodega'],['cafe','☕ Cafés']];
 const TPV_CAFE=['cafe','pan','bod','carta'];
@@ -2237,7 +2239,7 @@ const CAFE_RX=/\b(cafe|cafes|cortado|capuchino|cappuccino|espresso|expreso|ameri
 let tpvEdit=false,tpvSub='',tpvLP=0;
 const tpvCafe=()=>!!(S.cfg&&S.cfg.tpvModo==='cafe');
 function tpvTabOf(e){
-  if(e.tpv&&e.tpv!=='auto')return e.tpv;
+  if(e.tpv&&e.tpv!=='auto')return e.tpv==='pan'||e.tpv==='cafe'?e.tpv:e.tpv==='inf'?'cafe':'carta';
   const n=normS((e.name||'')+' '+(e.tipo||''));
   return CAFE_RX.test(n)?'cafe':PAN_RX.test(n)?'pan':'carta';
 }
@@ -2246,6 +2248,7 @@ const tpvLay=t=>{const L=(S.cfg&&S.cfg.tpvLay&&S.cfg.tpvLay[t])||{};return {o:to
 function tpvLaySet(t,o,h){S.cfg=S.cfg||{};S.cfg.tpvLay=S.cfg.tpvLay||{};S.cfg.tpvLay[t]={o:o,h:h};save()}
 function tpvUnhide(key){if(!S.cfg||!S.cfg.tpvLay)return;Object.keys(S.cfg.tpvLay).forEach(t=>{const L=tpvLay(t);if(L.h.includes(key))tpvLaySet(t,L.o,L.h.filter(k=>k!==key))})}
 function tpvItems(tab){
+  if(tpvCafe()&&tab!=='menus')return foldItems(tab);
   const R=[];
   if(tab==='menus'){S.menu.slice().sort(byName).forEach(m=>R.push({key:'menu|'+m.id+'|',name:m.name,m}));return R}
   if(tab==='carta'||tab==='pan'||tab==='cafe')S.esc.filter(e=>tpvTabOf(e)===tab).forEach(e=>R.push({key:'esc|'+e.id+'|',t:'esc',id:e.id,ser:'',label:e.name+(needsPunto(e)?' 🔥':''),name:e.name,price:num(e.pvp),grp:grupoOf(e),tipo:e.tipo||''}));
@@ -2262,9 +2265,15 @@ function tpvOrdered(tab,items){
 }
 function tpvTabs(){return tpvCafe()?TPV_CAFE.map(k=>TPV_TABS.find(t=>t[0]===k)):TPV_TABS}
 function tpvCatHtml(){
-  if(!tpvTabs().some(t=>t[0]===tpvCat))tpvCat=tpvTabs()[0][0];
+  if(tpvCafe()){if(tpvCat&&!tpvFoldIds().includes(tpvCat)&&tpvCat!=='menus')tpvCat=''}else if(!tpvTabs().some(t=>t[0]===tpvCat))tpvCat=tpvTabs()[0][0];
   const ql=normS(tpvQ),L=tpvLay(tpvCat),on=tpvPhOn();
   const tile=it=>`<button class="pb${on?' pbp':''}${L.h.includes(it.key)?' hid':''}" data-k="${esc_(it.key)}" data-add="${it.t}|${it.id}|${it.ser}">${on?`<i class="pi" style="background-image:url('${phFor(it.t,it.id,it.label)}')"></i>`:''}<span>${esc_(it.label)}</span><b>${it.price>0?eur(it.price):'sin precio'}</b></button>`;
+  if(tpvCafe()&&!tpvCat){
+    if(!ql)return tpvFoldGrid();
+    const all=[];tpvFoldIds().forEach(id=>{if(id!=='menus')tpvItems(id).forEach(x=>{if(!tpvLay(id).h.includes(x.key))all.push(x)})});
+    const vs=all.filter(x=>normS(x.name).includes(ql)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+    return vs.length?`<div class="pg">${vs.map(tile).join('')}</div>`:'<p class="empty">No hay nada con ese nombre.</p>';
+  }
   let all=tpvItems(tpvCat);
   if(tpvCat==='menus'){
     let ms=tpvOrdered('menus',all).filter(x=>(tpvEdit||!L.h.includes(x.key))&&(!ql||normS(x.name).includes(ql)));
@@ -2275,12 +2284,14 @@ function tpvCatHtml(){
   let vis=tpvOrdered(tpvCat,all).filter(x=>(tpvEdit||!L.h.includes(x.key))&&(!ql||normS(x.name).includes(ql))&&(!tpvSub||tpvCat!=='carta'||x.grp===tpvSub));
   const hidN=all.filter(x=>L.h.includes(x.key)).length;
   const help=tpvEdit?`<p class="sum" style="margin:0 0 8px"><b>Modo ordenar:</b> arrastra los iconos para colocarlos. Toca uno apagado (gris) para volver a mostrarlo. Cuando termines pulsa «Listo».</p>`:'';
-  if(!vis.length)return chips+help+`<p class="empty">${tpvCat==='bod'||tpvCat==='cafe'?'No hay productos en esta pestaña.':'No hay productos en esta pestaña.'} ${tpvCat==='pan'||tpvCat==='cafe'?'En Escandallos, elige «Pestaña de la TPV» para colocar un plato aquí.':'Créalos en Cocina › Escandallos.'}${hidN?` Hay ${hidN} oculto(s): pulsa «↺ Restaurar».`:''}</p>`;
+  if(!vis.length)return chips+help+`<p class="empty">${tpvCafe()?'No hay productos en esta carpeta. Al editar un producto, elige «Carpeta de la TPV» para colocarlo aquí.':(tpvCat==='bod'||tpvCat==='cafe'?'No hay productos en esta pestaña.':'No hay productos en esta pestaña.')+' '+(tpvCat==='pan'||tpvCat==='cafe'?'En Escandallos, elige «Pestaña de la TPV» para colocar un plato aquí.':'Créalos en Cocina › Escandallos.')}${hidN?` Hay ${hidN} oculto(s): pulsa «↺ Restaurar».`:''}</p>`;
   return chips+help+`<div class="pg" data-grid="1">${vis.map(tile).join('')}</div>`;
 }
 function tpvBarHtml(){
   const L=tpvLay(tpvCat),n=tpvItems(tpvCat).filter(x=>L.h.includes(x.key)).length;
-  return `<div class="chips">${tpvTabs().map(c=>`<button class="${tpvCat===c[0]?'':'sec'}" data-tc="${c[0]}">${c[1]}</button>`).join('')}</div><input id="tq" placeholder="Buscar…" value="${esc_(tpvQ)}"><div class="row" style="margin:0;flex-wrap:wrap;gap:6px"><button class="${tpvEdit?'':'sec'}" id="ted" title="Ordenar los iconos">${tpvEdit?'✔ Listo':'✋ Ordenar'}</button>${n?`<button class="sec" id="trs">↺ Restaurar (${n})</button>`:''}<button class="${tpvCafe()?'':'sec'}" id="tcm" title="TPV sencilla para cafetería">☕ Modo cafetería</button></div>`;
+  const cafe=tpvCafe(),f=cafe&&tpvCat?foldById(tpvCat)||(tpvCat==='menus'?{ico:'🍱',name:'Menús'}:null):null;
+  const head=cafe?(f?`<button class="sec" data-tc="">← Carpetas</button><b class="fhead">${esc_(f.ico)} ${esc_(f.name)}</b>`:'<b class="fhead">📁 Carpetas</b>'):tpvTabs().map(c=>`<button class="${tpvCat===c[0]?'':'sec'}" data-tc="${c[0]}">${c[1]}</button>`).join('');
+  return `<div class="chips">${head}</div><input id="tq" placeholder="Buscar…" value="${esc_(tpvQ)}"><div class="row" style="margin:0;flex-wrap:wrap;gap:6px">${!cafe||f?`<button class="${tpvEdit?'':'sec'}" id="ted" title="Ordenar los iconos">${tpvEdit?'✔ Listo':'✋ Ordenar'}</button>`:''}${n?`<button class="sec" id="trs">↺ Restaurar (${n})</button>`:''}${cafe?'<button class="sec" id="tfold" title="Crear, renombrar u ordenar carpetas">⚙ Carpetas</button>':''}<button class="${tpvCafe()?'':'sec'}" id="tcm" title="TPV sencilla para cafetería, con carpetas">☕ Modo cafetería</button></div>`;
 }
 /* arrastrar para ordenar (ratón y táctil) y pulsación larga para quitar */
 function tpvGestures(root,redraw){
@@ -2326,9 +2337,9 @@ function tpvGestures(root,redraw){
 }
 
 function vTpv(){
-  $('#main').innerHTML=`<div class="bar"><h2>TPV</h2><button class="${tpvTab==='caja'?'':'sec'}" data-tt="caja">Caja</button><button class="${tpvTab==='tk'?'':'sec'}" data-tt="tk">Tickets cobrados</button></div><div id="tpvb"></div>`;
+  $('#main').innerHTML=`<div class="bar"><h2>TPV</h2><button class="${tpvTab==='caja'?'':'sec'}" data-tt="caja">Caja</button><button class="${tpvTab==='sala'?'':'sec'}" data-tt="sala">🗺 Sala${S.mesas.length?' ('+S.mesas.length+')':''}</button><button class="${tpvTab==='tk'?'':'sec'}" data-tt="tk">Tickets cobrados</button></div><div id="tpvb"></div>`;
   $('#main').querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{tpvTab=b.dataset.tt;vTpv()});
-  tpvTab==='caja'?tpvCaja():tpvTickets();
+  tpvTab==='caja'?tpvCaja():tpvTab==='sala'?tpvSala():tpvTickets();
 }
 function tpvCaja(){
   $('#tpvb').innerHTML=`<div class="tpv${tpvCafe()?' tcafe':''}${tpvEdit?' tpved':''}"><div><div class="bar" id="tbar">${tpvBarHtml()}</div><div id="tcat"></div></div><div class="card tkc" id="tk"></div></div>`;
@@ -2344,11 +2355,12 @@ function tpvCaja(){
       if(Date.now()-tpvLP<900)return;
       if(tpvEdit){const t=b.closest('[data-k]');if(t&&t.classList.contains('hid')){const L=tpvLay(tpvCat);tpvLaySet(tpvCat,L.o,L.h.filter(k=>k!==t.dataset.k));tpvCaja()}return}
       const p=d.add.split('|');addTk(p[0],p[1],p[2])}
-    else if(d.tc){tpvCat=d.tc;tpvSub='';tpvCaja()}
+    else if(d.tc!==undefined){tpvCat=d.tc;tpvSub='';if(tpvCafe()){tpvQ='';tpvEdit=false}tpvCaja()}
     else if(d.sub!==undefined){tpvSub=d.sub;cat()}
     else if(b.id==='ted'){tpvEdit=!tpvEdit;tpvCaja()}
     else if(b.id==='trs'){const L=tpvLay(tpvCat);tpvLaySet(tpvCat,L.o,[]);tpvCaja()}
-    else if(b.id==='tcm'){S.cfg=S.cfg||{};S.cfg.tpvModo=tpvCafe()?'':'cafe';save();tpvCat=tpvCafe()?'cafe':'carta';tpvEdit=false;tpvCaja()}
+    else if(b.id==='tcm'){S.cfg=S.cfg||{};S.cfg.tpvModo=tpvCafe()?'':'cafe';save();tpvCat=tpvCafe()?'':'carta';tpvQ='';tpvEdit=false;tpvCaja()}
+    else if(b.id==='tfold')foldDlg();
     else if(b.id==='tcash'){tk.pago='Efectivo';tkPay()}
     else if(b.id==='tcard'){tk.pago='Tarjeta';tkPay()}
     else if(d.q){const p=d.q.split('|'),l=tk.lines[+p[0]];if(l){l.qty+=+p[1];if(l.qty<=0)tk.lines.splice(+p[0],1);drawTk()}}
@@ -2366,6 +2378,158 @@ function tpvCaja(){
     else if(b.id==='tpay')tkPay();
   };
 }
+/* ---- v26: carpetas de la TPV de cafetería ---- */
+const FOLD_DEF=[['cafe','☕','Cafés'],['inf','🍵','Infusiones'],['cerv','🍺','Cervezas'],['ref','🥤','Refrescos'],['agua','💧','Aguas'],['zumo','🍊','Zumos'],['vino','🍷','Vinos'],['cock','🍹','Cócteles'],['chup','🥃','Chupitos'],['lic','🍾','Licores'],['snack','🥜','Snacks'],['pin','🍢','Pinchos'],['rac','🍤','Raciones'],['comb','🍔','Platos combinados'],['pan','🥐','Panes y bollería'],['carta','🍽','Platos y carta'],['menus','🍱','Menús']];
+function folds(){
+  const a=toArr(S.cfg&&S.cfg.tpvFold).filter(f=>f&&f.id&&f.name);
+  return a.length?a:FOLD_DEF.map(f=>({id:f[0],ico:f[1],name:f[2]}));
+}
+const foldById=id=>folds().find(f=>f.id===id)||(id==='_otros'?{id:'_otros',ico:'📦',name:'Otros'}:null);
+const tpvFoldIds=()=>folds().map(f=>f.id).concat('_otros');
+const tpvFoldOpts=()=>[['auto','Automática']].concat(folds().filter(f=>f.id!=='menus').map(f=>[f.id,f.ico+' '+f.name]));
+const FOLD_RX=[
+ ['chup',/\b(chupito|chupitos|shot|shots)\b/],
+ ['inf',/\b(infusion|infusiones|te|manzanilla|poleo|tila|rooibos|chai|menta)\b/],
+ ['cafe',CAFE_RX],
+ ['cerv',/\b(cerveza|cervezas|cana|canas|jarra|tercio|mahou|estrella|cruzcampo|alhambra|ipa|radler|shandy|clara|heineken|amstel|san miguel|lager|stout)\b/],
+ ['zumo',/\b(zumo|zumos|smoothie|batido)\b/],
+ ['agua',/\b(agua|aguas|vichy|solan|perrier|font vella|bezoya|sin gas|con gas)\b/],
+ ['ref',/\b(refresco|refrescos|coca cola|cocacola|coca-cola|fanta|sprite|tonica|schweppes|pepsi|nestea|aquarius|bitter kas|kas|red bull|limonada|7up|seven up|cola)\b/],
+ ['cock',/\b(coctel|cocteles|cocktail|mojito|margarita|caipirinha|daiquiri|sangria|spritz|aperol|gin tonic|gintonic|cuba libre|pina colada|tinto de verano)\b/],
+ ['vino',/\b(vino|vinos|rioja|ribera|rueda|albarino|cava|champan|verdejo|tempranillo|crianza|jerez|fino)\b/],
+ ['lic',/\b(licor|licores|whisky|whiskey|ron|ginebra|vodka|brandy|conac|cognac|orujo|pacharan|anis|tequila|baileys|amaretto|jagermeister|cazalla|vermut|vermouth)\b/],
+ ['snack',/\b(snack|snacks|patatas fritas|patatas bolsa|frutos secos|aceitunas|olivas|cacahuetes|gusanitos|nachos|palomitas|pipas|kikos)\b/],
+ ['pin',/\b(pincho|pinchos|pintxo|pintxos|banderilla|banderillas|montadito|montaditos)\b/],
+ ['comb',/\b(combinado|combinados|hamburguesa|sandwich|bocadillo|bocata|perrito|burger|revuelto)\b/],
+ ['rac',/\b(racion|raciones|media racion|croquetas|calamares|tabla|bravas|ensaladilla|chopitos|lomo|jamon|tortilla|pulpo|gambas)\b/],
+ ['pan',PAN_RX]
+];
+const BOD_FOLD={'Café':'cafe','Infusión':'inf','Cerveza':'cerv','Agua':'agua','Zumo':'zumo','Refresco':'ref','Cóctel / combinado':'cock','Snack':'snack','Tinto':'vino','Blanco':'vino','Rosado':'vino','Cava':'vino','Champán':'vino','Espumoso':'vino','Olorosos y finos':'vino','Dulce':'vino','Jerez':'vino','Generoso / dulce':'vino','Aperitivo / vermut':'lic','Ginebra':'lic','Ron':'lic','Whisky':'lic','Vodka':'lic','Brandy / coñac':'lic','Licor':'lic'};
+function foldByName(n){const s=normS(n);for(const r of FOLD_RX)if(r[1].test(s))return r[0];return ''}
+const foldFix=id=>folds().some(f=>f.id===id&&id!=='menus')?id:'_otros';
+function foldOfEsc(e){
+  if(e.tpv&&e.tpv!=='auto'&&e.tpv!=='menus'&&folds().some(f=>f.id===e.tpv))return e.tpv;
+  return foldFix(foldByName((e.name||'')+' '+(e.tipo||''))||'carta');
+}
+function foldOfBod(b){
+  if(b.tpv&&b.tpv!=='auto'&&b.tpv!=='menus'&&folds().some(f=>f.id===b.tpv))return b.tpv;
+  if(/\b(chupito|chupitos|shot|shots)\b/.test(normS(b.name||'')))return foldFix('chup');
+  const t=BOD_FOLD[b.type];if(t)return foldFix(t);
+  return foldFix(foldByName(b.name||'')||'carta');
+}
+const escIt=e=>({key:'esc|'+e.id+'|',t:'esc',id:e.id,ser:'',label:e.name+(needsPunto(e)?' 🔥':''),name:e.name,price:num(e.pvp),grp:grupoOf(e),tipo:e.tipo||''});
+const bodIts=b=>{const R=[{key:'bod|'+b.id+'|botella',t:'bod',id:b.id,ser:'botella',label:b.name+(bodUnit(b)?'':' (botella)'),name:b.name,price:num(b.pvp),grp:b.type||'',tipo:b.type||''}];
+  if(num(b.pvpc)>0)R.push({key:'bod|'+b.id+'|copa',t:'bod',id:b.id,ser:'copa',label:b.name+(bodUnit(b)?' (vaso)':' (copa)'),name:b.name,price:num(b.pvpc),grp:b.type||'',tipo:b.type||''});return R};
+function foldItems(fid){
+  const R=[];
+  S.esc.forEach(e=>{if(foldOfEsc(e)===fid)R.push(escIt(e))});
+  S.bod.forEach(b=>{if(foldOfBod(b)===fid)bodIts(b).forEach(x=>R.push(x))});
+  return R;
+}
+function tpvFoldGrid(){
+  const cnt=id=>tpvItems(id).filter(x=>!tpvLay(id).h.includes(x.key)).length;
+  const fs=folds().concat([{id:'_otros',ico:'📦',name:'Otros'}]).map(f=>({f,n:cnt(f.id)})).filter(x=>x.n>0);
+  if(!fs.length)return '<p class="empty">Aún no hay productos. Créalos en Escandallos o en Bodega: aquí se colocan solos en su carpeta.</p>';
+  return `<div class="fg">${fs.map(x=>`<button class="fold" data-tc="${esc_(x.f.id)}"><i>${esc_(x.f.ico)}</i><span>${esc_(x.f.name)}</span><small>${x.n} producto${x.n===1?'':'s'}</small></button>`).join('')}</div>`;
+}
+function foldDlg(){
+  let fl=folds().map(f=>({id:f.id,ico:f.ico,name:f.name}));
+  const draw=()=>{
+    modal(`<h2>📁 Carpetas de la TPV</h2><p style="font-size:13px;margin-top:0">Cada producto se coloca solo en su carpeta según su nombre o tipo. Para cambiarlo, edita el producto y elige «Carpeta de la TPV».</p>${fl.map((f,i)=>`<div class="row" style="gap:6px;flex-wrap:nowrap;margin-bottom:4px" data-i="${i}"><input data-f="ico" value="${esc_(f.ico)}" style="flex:0 0 56px;text-align:center"><input data-f="name" value="${esc_(f.name)}" style="flex:1 1 auto"><button class="sec" data-up="${i}">↑</button><button class="sec" data-dn="${i}">↓</button><button class="x" data-rm="${i}">✕</button></div>`).join('')}<div class="row"><button class="sec" data-act="add">＋ Añadir carpeta</button><button class="sec" data-act="def">↺ Carpetas por defecto</button></div><div class="row end"><button class="sec" data-act="cancel">Cancelar</button><button data-act="ok">Guardar</button></div>`);
+    const box=$('#box');
+    box.oninput=e=>{const t=e.target,r=t.closest('[data-i]');if(r&&t.dataset.f)fl[+r.dataset.i][t.dataset.f]=t.value};
+    box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+      if(d.rm!=null){fl.splice(+d.rm,1);draw()}
+      else if(d.up!=null){const i=+d.up;if(i>0){[fl[i-1],fl[i]]=[fl[i],fl[i-1]];draw()}}
+      else if(d.dn!=null){const i=+d.dn;if(i<fl.length-1){[fl[i+1],fl[i]]=[fl[i],fl[i+1]];draw()}}
+      else if(d.act==='add'){fl.push({id:'f'+uid().slice(0,6),ico:'📁',name:''});draw()}
+      else if(d.act==='def'){fl=FOLD_DEF.map(f=>({id:f[0],ico:f[1],name:f[2]}));draw()}
+      else if(d.act==='ok'){S.cfg=S.cfg||{};S.cfg.tpvFold=fl.filter(f=>String(f.name).trim()).map(f=>({id:f.id,ico:String(f.ico||'').trim()||'📁',name:String(f.name).trim()}));save();closeModal();tpvCat='';tpvCaja()}
+      else if(d.act==='cancel')closeModal()};
+  };
+  draw();
+}
+
+/* ---- v26: vista «Sala» de la TPV: plano en vivo con el estado de cada mesa ---- */
+let salaSid='';
+const ST_COL={libre:['#d8f3dc','#2d6a4f','Libre'],ocupada:['#ffcdd2','#c62828','Ocupada'],reservada:['#ffe0b2','#e65100','Reservada'],cobrada:['#bbdefb','#1565c0','Cobrada hace poco']};
+const mesaTot=m=>(m.lines||[]).reduce((a,l)=>{const x=tkInfo(l);return a+(x?x.price*l.qty:0)},0);
+function mesaState(sa,l){
+  const now=new Date(),nm=now.getHours()*60+now.getMinutes(),d=iso(now),k=sa.name+'|'+l;
+  const rs=S.res.filter(r=>r.date===d&&RES_ACT.includes(r.state)&&toArr(r.tables).includes(k)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const vs=S.ventas.filter(v=>v.date===d&&v.sala===sa.name&&v.mesaN===l).sort((a,b)=>(b.time||'').localeCompare(a.time||'')||(b.n||0)-(a.n||0)),lv=vs[0]||null;
+  const oc=S.mesas.find(m=>m.sala===sa.name&&m.mesaN===l);
+  if(oc)return {k:'ocupada',t:eur(mesaTot(oc)),m:oc,rs,v:lv};
+  const near=rs.find(r=>{const x=rtm(r.time);return x!=null&&x>=nm-45&&x<=nm+120});
+  if(near)return {k:'reservada',t:near.state==='Llegó'?'llegó':'res. '+near.time,r:near,rs,v:lv};
+  if(lv){const x=rtm(lv.time);if(x!=null&&nm-x>=0&&nm-x<=20)return {k:'cobrada',t:'cobrada',rs,v:lv}}
+  const nx=rs.find(r=>(rtm(r.time)||0)>nm);
+  return {k:'libre',t:nx?'res. '+nx.time:'',rs,v:lv};
+}
+function tkStash(){
+  tk.lines=tk.lines.filter(l=>tkInfo(l));
+  if(tk.lines.length)tkRec();
+}
+function printMesa(m){
+  const L=(m.lines||[]).map(l=>({l,x:tkInfo(l)})).filter(r=>r.x);
+  if(!L.length){toast('La cuenta está vacía');return}
+  const now=new Date();
+  printHtml(ticketHtml({date:iso(now),time:now.toTimeString().slice(0,5),mesa:m.mesa,pax:m.pax,waiter:m.waiter,pago:'',lines:L.map(r=>({name:r.x.name,qty:r.l.qty,price:r.x.price,iva:r.x.iva,inv:!!r.l.inv}))}),'ticket');
+}
+function salaCfg(){
+  salasModal();
+  const iv=setInterval(()=>{if($('#modal').classList.contains('hidden')){clearInterval(iv);if(tab==='tpv'&&tpvTab==='sala')tpvSala()}},300);
+}
+function tpvSala(){
+  const salas=cfgSalas(),host=$('#tpvb');
+  if(!salas.length){
+    host.innerHTML='<div class="card"><p>Aún no has creado comedores ni terrazas. Créalos y aparecerán aquí con su plano y el estado de cada mesa.</p><button id="sl_cfg">⚙ Crear comedores y terrazas</button></div>';
+    host.onclick=e=>{if(e.target.closest('#sl_cfg'))salaCfg()};return;
+  }
+  const sa=salas.find(s=>planKey(s)===salaSid)||salas[0];salaSid=planKey(sa);
+  const plan=planOf(sa);if(salaMesas(sa).some(l=>!plan.tabs[l])){planAuto(sa,plan);save()}
+  const cnt={libre:0,ocupada:0,reservada:0,cobrada:0};salaMesas(sa).forEach(l=>cnt[mesaState(sa,l).k]++);
+  const occN=s=>salaMesas(s).filter(l=>S.mesas.some(m=>m.sala===s.name&&m.mesaN===l)).length;
+  host.innerHTML=`<div class="bar" style="flex-wrap:wrap"><div class="chips">${salas.map(s=>`<button class="${s===sa?'':'sec'}" data-sl="${esc_(planKey(s))}">${esc_(s.name)}${occN(s)?' ('+occN(s)+')':''}</button>`).join('')}</div><button class="sec" id="sl_cfg">⚙ Comedores y terrazas</button><button class="sec" id="sl_ed">✏ Editar plano</button></div>
+  <div class="sl-leg">${Object.keys(ST_COL).map(k=>`<span><i style="background:${ST_COL[k][0]};border-color:${ST_COL[k][1]}"></i>${ST_COL[k][2]} <b>${cnt[k]}</b></span>`).join('')}</div>
+  <div class="card" style="padding:6px">${planSvg(sa,plan,{st:l=>mesaState(sa,l),mh:'66vh',fit:true})}</div><small class="muted">Toca una mesa para ver la cuenta, cobrarla o abrirla.</small>`;
+  host.onclick=e=>{
+    const b=e.target.closest('button');
+    if(b){if(b.dataset.sl){salaSid=b.dataset.sl;tpvSala()}else if(b.id==='sl_cfg')salaCfg();else if(b.id==='sl_ed'){PL.sid=planKey(sa);tab='plano';render()}return}
+    const g=e.target.closest('[data-t=tab]');if(g)mesaDlg(sa,g.dataset.id);
+  };
+}
+function mesaDlg(sa,l){
+  const st=mesaState(sa,l),m=st.m,lv=st.v;let body='',foot='';
+  if(m){
+    const L=(m.lines||[]).map(x=>({l:x,i:tkInfo(x)})).filter(r=>r.i);
+    body=`<p style="margin:0 0 6px"><span class="pchip" style="background:${ST_COL.ocupada[0]}">🔴 Ocupada · pendiente de cobro</span>${m.pax?' · '+esc_(m.pax)+' comensales':''}${m.waiter?' · '+esc_(m.waiter):''}</p>${L.length?`<div class="tw"><table><tbody>${L.map(r=>`<tr style="cursor:default"><td>${esc_(r.i.name)}${r.l.note?`<br><small>➜ ${esc_(r.l.note)}</small>`:''}</td><td>${r.l.qty} × ${eur(r.i.price)}</td><td>${r.l.inv?'🎁 ':''}${eur(r.i.price*r.l.qty)}${(r.l.sent||0)>=r.l.qty?' <small title="Enviado a cocina">👨‍🍳</small>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Cuenta abierta sin productos.</p>'}${m.nota?`<p>⚠ ${esc_(m.nota)}</p>`:''}<div class="sum"><b>Total:</b> ${eur(mesaTot(m))} · <b>sin cobrar</b></div>`;
+    foot=`<button data-a="open">Abrir en la TPV</button><button data-a="cash">💶 Cobrar efectivo</button><button data-a="card">💳 Cobrar tarjeta</button><button class="sec" data-a="prm">🖨 Imprimir cuenta</button>`;
+  }else{
+    const lab={libre:'🟢 Libre',reservada:'🟠 Reservada',cobrada:'🔵 Cobrada hace poco'}[st.k];
+    body=`<p style="margin:0 0 6px"><span class="pchip" style="background:${ST_COL[st.k][0]}">${lab}</span></p>${st.rs.length?`<h3 style="margin:8px 0 4px">Reservas de hoy</h3>${st.rs.map(r=>`<div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center"><span><b>${esc_(r.time)}</b> · ${esc_(r.name)} · ${esc_(r.pax)} pers.${r.phone?' · '+esc_(r.phone):''} <small>(${esc_(r.state)})</small>${r.note?'<br><small>'+esc_(r.note)+'</small>':''}</span><button class="sec" data-seat="${r.id}">🪑 Sentar</button></div>`).join('')}`:'<p class="muted">Sin reservas hoy para esta mesa.</p>'}${lv?`<p style="margin-top:8px">✔ Último cobro de hoy: <b>${eur(lv.total)}</b> a las ${esc_(lv.time)} · ${esc_(lv.pago)} (ticket ${esc_(lv.n)}) <button class="sec" data-pv="${lv.id}">🖨 Reimprimir</button></p>`:''}`;
+    foot='<button data-a="new">➕ Nueva cuenta</button>';
+  }
+  modal(`<h2>📍 ${esc_(sa.name)} · ${esc_(l)}</h2>${body}<div class="row end" style="flex-wrap:wrap;gap:6px">${foot}<button class="sec" data-act="cancel">Cerrar</button></div>`);
+  $('#box').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.act==='cancel'){closeModal();return}
+    if(d.pv){const v=find(S.ventas,d.pv);if(v)printTicketSold(v);return}
+    if(d.a==='prm'){printMesa(m);return}
+    if(d.a==='open'||d.a==='cash'||d.a==='card'){
+      closeModal();tkStash();const m2=find(S.mesas,m.id)||m;tkLoad(m2);
+      if(d.a==='open'){tpvTab='caja';vTpv()}
+      else{tk.pago=d.a==='cash'?'Efectivo':'Tarjeta';tkPay();if(tab==='tpv'&&tpvTab==='sala')tpvSala()}
+      return;
+    }
+    if(d.a==='new'||d.seat){
+      const r=d.seat?find(S.res,d.seat):null;closeModal();tkStash();tkReset();tk.sala=sa.name;tk.mesaN=l;
+      if(r){tk.pax=String(r.pax||'');if(r.state!=='Llegó'){r.state='Llegó';save()}}
+      tpvTab='caja';vTpv();
+    }
+  };
+}
+setInterval(()=>{try{if(tab==='tpv'&&tpvTab==='sala'&&$('#modal').classList.contains('hidden'))tpvSala()}catch(e){}},30000);
 function tpvTickets(){
   const vs=S.ventas.filter(v=>v.date===tpvDay).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||(a.n||0)-(b.n||0));
   const tot=vs.reduce((a,v)=>a+v.total,0),by={};vs.forEach(v=>by[v.pago]=(by[v.pago]||0)+v.total);
@@ -4435,13 +4599,13 @@ function chairPts(o,n){
 }
 function planTab(sa,l,o,opt){
   const cap=planCap(sa,l),sel=opt.sel&&opt.sel.t==='tab'&&opt.sel.id===l;
-  const occ=opt.occ&&S.mesas.some(m=>m.sala===sa.name&&m.mesaN===l);
+  const occ=opt.occ&&S.mesas.some(m=>m.sala===sa.name&&m.mesaN===l),st=opt.st?opt.st(l):null,fc=st?ST_COL[st.k][0]:(occ?'#ffcdd2':'#fff'),sc=st?ST_COL[st.k][1]:'#222';
   const fs=Math.max(0.2,Math.min(0.4,Math.min(o.w,o.h)*0.42));
   let g=`<g data-t="tab" data-id="${esc_(l)}" transform="translate(${o.x} ${o.y})" style="cursor:${opt.edit?'move':'pointer'}">`;
   chairPts(o,cap).forEach(p=>{g+=`<circle cx="${r2(p[0])}" cy="${r2(p[1])}" r="0.2" fill="#c3ccd4" stroke="#6b7782" stroke-width="0.03"/>`});
-  g+=o.sh==='c'?`<ellipse cx="${o.w/2}" cy="${o.h/2}" rx="${o.w/2}" ry="${o.h/2}" fill="${occ?'#ffcdd2':'#fff'}" stroke="#222" stroke-width="0.05"/>`:`<rect width="${o.w}" height="${o.h}" rx="0.06" fill="${occ?'#ffcdd2':'#fff'}" stroke="#222" stroke-width="0.05"/>`;
+  g+=o.sh==='c'?`<ellipse cx="${o.w/2}" cy="${o.h/2}" rx="${o.w/2}" ry="${o.h/2}" fill="${fc}" stroke="${sc}" stroke-width="0.05"/>`:`<rect width="${o.w}" height="${o.h}" rx="0.06" fill="${fc}" stroke="${sc}" stroke-width="${st?0.07:0.05}"/>`;
   g+=`<text x="${o.w/2}" y="${o.h/2+(o.h>=0.7?-0.02:fs*0.35)}" font-size="${fs}" font-weight="700" text-anchor="middle" font-family="Arial,sans-serif" fill="#111">${esc_(l)}</text>`;
-  if(o.h>=0.7)g+=`<text x="${o.w/2}" y="${o.h/2+0.24}" font-size="0.2" text-anchor="middle" font-family="Arial,sans-serif" fill="#555">${cap} pax</text>`;
+  if(o.h>=0.7)g+=`<text x="${o.w/2}" y="${o.h/2+0.24}" font-size="${st&&st.t?0.19:0.2}" ${st&&st.t?'font-weight="700" ':''}text-anchor="middle" font-family="Arial,sans-serif" fill="${st?sc:'#555'}">${st&&st.t?esc_(st.t):cap+' pax'}</text>`;
   if(sel){g+=`<rect x="-0.55" y="-0.55" width="${o.w+1.1}" height="${o.h+1.1}" fill="none" stroke="#3498db" stroke-width="0.05" stroke-dasharray="0.15 0.1" pointer-events="none"/>`;if(opt.edit)g+=`<circle data-h="se" cx="${o.w}" cy="${o.h}" r="0.18" fill="#3498db" stroke="#fff" stroke-width="0.04" style="cursor:nwse-resize"/>`}
   return g+'</g>';
 }
@@ -4455,9 +4619,19 @@ function planEl(e,opt){
   if(sel){g+=`<rect x="-0.1" y="-0.1" width="${e.w+0.2}" height="${e.h+0.2}" fill="none" stroke="#3498db" stroke-width="0.05" stroke-dasharray="0.15 0.1" pointer-events="none"/>`;if(opt.edit)g+=`<circle data-h="se" cx="${e.w}" cy="${e.h}" r="0.18" fill="#3498db" stroke="#fff" stroke-width="0.04" style="cursor:nwse-resize"/>`}
   return g+'</g>';
 }
+function planVb(plan,opt){
+  const W=plan.w,H=plan.h,d=`-0.45 -0.45 ${r2(W+0.9)} ${r2(H+0.9)}`;
+  if(!opt.fit)return d;
+  const xs=[],ys=[],xe=[],ye=[];
+  Object.keys(plan.tabs).forEach(k=>{const t=plan.tabs[k];xs.push(t.x-0.6);ys.push(t.y-0.6);xe.push(t.x+t.w+0.6);ye.push(t.y+t.h+0.6)});
+  plan.els.forEach(e=>{xs.push(e.x);ys.push(e.y);xe.push(e.x+e.w);ye.push(e.y+e.h)});
+  if(!xs.length)return d;
+  const x0=Math.max(-0.45,Math.min(...xs)-0.3),y0=Math.max(-0.45,Math.min(...ys)-0.3),x1=Math.min(W+0.45,Math.max(...xe)+0.3),y1=Math.min(H+0.45,Math.max(...ye)+0.3);
+  return x1-x0>1&&y1-y0>1?`${r2(x0)} ${r2(y0)} ${r2(x1-x0)} ${r2(y1-y0)}`:d;
+}
 function planSvg(sa,plan,opt){
   opt=opt||{};const W=plan.w,H=plan.h;
-  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.45 -0.45 ${r2(W+0.9)} ${r2(H+0.9)}" style="width:100%;max-height:${opt.mh||'72vh'};background:#fff;display:block;${opt.edit?'touch-action:none;':''}">`;
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${planVb(plan,opt)}" style="width:100%;max-height:${opt.mh||'72vh'};background:#fff;display:block;${opt.edit?'touch-action:none;':''}">`;
   s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="${plan.ext?'#e3f1da':'#f6f1e8'}" stroke="#333" stroke-width="${plan.ext?0.05:0.14}"${plan.ext?' stroke-dasharray="0.25 0.15"':''}/>`;
   if(opt.edit){let gl='';for(let i=1;i<W;i++)gl+=`M${i} 0V${H}`;for(let j=1;j<H;j++)gl+=`M0 ${j}H${W}`;s+=`<path d="${gl}" stroke="#000" stroke-opacity="0.07" stroke-width="0.02" pointer-events="none"/>`}
   s+=`<text x="${W/2}" y="-0.12" font-size="0.28" text-anchor="middle" font-family="Arial,sans-serif" fill="#666" pointer-events="none">${r2(W)} m</text><text x="-0.14" y="${H/2}" font-size="0.28" text-anchor="middle" font-family="Arial,sans-serif" fill="#666" transform="rotate(-90 -0.14 ${H/2})" pointer-events="none">${r2(H)} m</text>`;
