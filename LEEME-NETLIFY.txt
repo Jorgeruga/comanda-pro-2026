@@ -81,3 +81,16 @@ GRUPO: varios locales con comparativa (ventas, food cost, €/hora, personal, ca
 - TPV > "Sala": elige comedor o terraza y ves su plano con las mesas por colores (verde libre, rojo ocupada, naranja reservada, azul cobrada hace poco). Al pulsar una mesa: lo pedido, total, si está pagada, abrir en la TPV, cobrar (efectivo o tarjeta), imprimir la cuenta, sentar una reserva o abrir cuenta nueva.
 - Los comedores y terrazas se crean en "⚙ Comedores y terrazas"; el plano se coloca en "✏ Editar plano" (antes Reservas > Plano de mesas).
 - Modo cafetería: pantalla principal con carpetas (Cafés, Infusiones, Cervezas, Refrescos, Aguas, Vinos, Cócteles, Chupitos, Licores, Snacks, Pinchos, Raciones, Platos combinados…). Los productos se colocan solos por nombre o tipo; se cambia con "Carpeta de la TPV" al editar el producto. "⚙ Carpetas" para renombrar, añadir, quitar y ordenar carpetas.
+
+== v27: escáner universal ==
+- Botón 📷 flotante en todas las pantallas. En la TPV, cada código leído añade el producto al ticket; en el resto, muestra la ficha con precio y stock y "Abrir ficha"; en Almacén, Bodega e Ingredientes abre el escáner de almacén (entradas, salidas, mermas).
+- Lee con la cámara (Chrome en Android), con un lector de mano USB/Bluetooth (en cualquier pantalla) o escribiendo/pegando el número y pulsando Intro.
+- Un código desconocido se puede vincular a un ingrediente o producto de bodega.
+
+== v28: lector de códigos propio, bodega, ingredientes y APPCC ==
+- Lector de códigos de barras propio (EAN-13, EAN-8, UPC-A): funciona aunque el móvil/navegador no tenga lector (p. ej. Oppo con Chrome sin servicios de códigos). No lee QR en ese caso.
+- Bodega > Escanear etiqueta > "Leer código de barras (cámara en directo)": lee el código, lo busca en Open Food Facts (base de datos pública, necesita internet) y rellena la ficha (nombre, bodega, formato, país, D.O., añada, tipo). Si no existe, ofrece buscarlo en Google o crear la ficha con el código guardado.
+- Fichas de ingrediente y de bebida: botón "Leer el código de barras del envase" y, en las ya guardadas, su código propio para almacén con botón "Imprimir etiqueta propia".
+- Escáner universal: un código desconocido puede vincularse a un producto o crear una bebida nueva.
+- APPCC > Temperaturas: "Escanear en vivo" ahora abre la cámara dentro del navegador y lee los números de la pantalla del termómetro (OCR con Tesseract, necesita internet la primera vez). Confirma siempre el valor antes de guardar.
+- _headers: se amplía la política de seguridad de appcc.html para poder cargar el lector de texto.

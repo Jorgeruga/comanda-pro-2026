@@ -142,6 +142,7 @@ nav{background:#4a2410}
 .tcafe .pb{min-height:110px;font-size:17px}.tcafe .pg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.tcafe .pb b{font-size:18px}
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}.fold{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;border-radius:18px;background:linear-gradient(160deg,#fff3df,#ffd9a8);color:#4a2a17;border:1px solid #f0b46a;box-shadow:0 2px 6px #4a2a1730}.fold:hover{background:linear-gradient(160deg,#ffe9c8,#ffc98a)}.fold i{font-style:normal;font-size:40px;line-height:1}.fold span{font-weight:700;font-size:17px;text-align:center}.fold small{color:#8a5a2b}.fhead{align-self:center;font-size:18px;padding:0 6px}
 .sl-leg{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0;font-size:13px}.sl-leg i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid;vertical-align:-2px;margin-right:4px}
+#scfab{position:fixed;right:14px;bottom:14px;z-index:40;width:56px;height:56px;border-radius:50%;font-size:26px;padding:0;box-shadow:0 3px 10px #0005}#scp{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:10px;padding:8px 10px;background:#2a1508;color:#fff;box-shadow:0 -3px 12px #0006}#scp video{width:110px;height:110px;object-fit:cover;border-radius:10px;background:#000;flex:0 0 auto}#scp .scb{flex:1;min-width:0}#scp input{width:100%}body.scon{padding-bottom:150px}body.scon #scfab{bottom:160px}
 /* barra de pestañas de trabajo */
 #wsbar{position:sticky;top:0;z-index:30;height:44px;display:flex;align-items:flex-end;gap:3px;padding:4px 8px 0;background:#2a150a;overflow-x:auto;scrollbar-width:none}
 #wsbar::-webkit-scrollbar{display:none}
@@ -1139,7 +1140,7 @@ function vIng(){tableView({title:'Ingredientes',items:()=>S.ing.slice().sort(byN
   head:['','Nombre','Código','Categoría','Proveedor','Precio','Merma','Coste real','Stock'],
   row:i=>[thumb(i.id),esc_(i.name),'<small>'+codeOf('ing',i)+'</small>',esc_(i.cat),provName(i.prov),eur(num(i.price))+'/'+i.unit+trend(i)+(fmtOk(i)?'<br><small class="muted">'+esc_(fmtTxt(i,i.unit))+'</small>':''),num(i.merma)+'%',eur(ingCost(i))+'/'+i.unit,
     (num(i.min)>0&&num(i.stock)<num(i.min)?'<span class="bad">':'<span>')+esc_(i.stock||0)+' '+i.unit+'</span>'],
-  onEdit:o=>edit('ing',ingFields(),o,{title:'ingrediente',photo:true,after:o=>{applyFmt(o);upsertOffer(o)},def:{unit:'kg',merma:'0',cat:'Otros',alg:[]}})})}
+  onEdit:o=>edit('ing',ingFields(),o,{title:'ingrediente',photo:true,onOpen:eanUi('ing','ing'),after:o=>{applyFmt(o);upsertOffer(o)},def:{unit:'kg',merma:'0',cat:'Otros',alg:[]}})})}
 function applyFmt(o){if(fmtOk(o)){o.price=String(Math.round(num(o.fprice)/num(o.fq)*10000)/10000)}else{o.fmt='';o.fq='';o.fprice=''}}
 
 /* ---------- Proveedores ---------- */
@@ -2015,7 +2016,7 @@ function addBodBase(){
   save();return n;
 }
 let bodView='grupos',bodQ='',bodT='',bodP='';
-function bodEdit(o,x){edit('bod',bodFields(),o,{title:'bebida',photo:true,def:(x&&x.def)||{type:'Tinto',pais:'España',cl:'75',copas:'5',iva:'10',stock:'0',min:'0'},photoInit:x&&x.photo})}
+function bodEdit(o,x){edit('bod',bodFields(),o,{title:'bebida',photo:true,onOpen:eanUi('bod','bod'),def:(x&&x.def)||{type:'Tinto',pais:'España',cl:'75',copas:'5',iva:'10',stock:'0',min:'0'},photoInit:x&&x.photo})}
 /* ---------- Escanear etiqueta de vino / bebida ---------- */
 const GRAPES=['Tempranillo','Garnacha','Garnacha blanca','Graciano','Mazuelo','Cabernet Sauvignon','Cabernet Franc','Merlot','Syrah','Pinot Noir','Mencía','Monastrell','Bobal','Tinta de Toro','Verdejo','Albariño','Godello','Viura','Macabeo','Xarel·lo','Parellada','Chardonnay','Sauvignon Blanc','Riesling','Malbec','Carménère','Sangiovese','Nebbiolo','Pedro Ximénez','Palomino','Moscatel','Treixadura','Malvasía','Petit Verdot','Pinot Grigio','Gewürztraminer','Viognier','Tannat','Touriga Nacional','Zinfandel','Cariñena','Prieto Picudo','Hondarribi Zuri'];
 const BOD_KW=[['Champán',/champagne|champ[aá]n/],['Cava',/\bcava\b/],['Espumoso',/prosecco|espumoso|sparkling|cr[eé]mant|franciacorta|spumante|\bbrut\b/],['Olorosos y finos',/oloroso|\bfino\b|manzanilla|amontillado|palo cortado/],['Dulce',/pedro xim[eé]nez|moscatel|oporto|\bport\b|sauternes|vino dulce|\bsweet\b/],['Jerez',/jerez|sherry/],['Rosado',/rosado|\bros[eé]\b/],['Blanco',/vino blanco|\bblanco\b|\bblanc\b|bianco|white wine|verdejo|albari[ñn]o|chardonnay|sauvignon|riesling|godello|viura/],['Tinto',/\btinto\b|\brouge\b|\brosso\b|red wine|crianza|reserva|tempranillo|garnacha|cabernet|merlot|syrah|menc[ií]a|malbec|pinot noir|monastrell/],['Aperitivo / vermut',/vermut|vermouth/],['Ginebra',/\bgin\b|ginebra/],['Ron',/\bron\b|\brum\b/],['Whisky',/whisk(?:e)?y/],['Vodka',/vodka/],['Brandy / coñac',/brandy|co[gñ]nac|armagnac/],['Licor',/licor|liqueur/],['Cerveza',/cerveza|\bbeer\b|\blager\b|\bipa\b/]];
@@ -2064,9 +2065,10 @@ function parseWineLabel(text,lines){
 async function offLookup(ean){
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);
   try{
-    const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(ean)+'.json?fields=product_name,brands,quantity,countries_tags,categories_tags,nutriments',{signal:ctl.signal});
+    const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(ean)+'.json?fields=product_name,product_name_es,generic_name,brands,quantity,countries_tags,categories_tags,nutriments',{signal:ctl.signal});
     if(!r.ok)return null;const j=await r.json();if(j.status!==1||!j.product)return null;const p=j.product,o={};
-    if(p.product_name)o.name=p.product_name;
+    const nm=p.product_name_es||p.product_name||p.generic_name;if(nm)o.name=nm;
+    if(p.quantity)o.q=String(p.quantity);
     if(p.brands)o.maker=String(p.brands).split(',')[0].trim();
     const q=String(p.quantity||'').match(/([\d.,]+)\s*(cl|ml|l)\b/i);
     if(q){const v=+q[1].replace(',','.');o.cl=String(Math.round(/^cl/i.test(q[2])?v:/^ml/i.test(q[2])?v/10:v*100))}
@@ -2078,14 +2080,15 @@ async function offLookup(ean){
   }catch(e){return null}finally{clearTimeout(to)}
 }
 async function detectBarcode(dataUrl){
-  if(!('BarcodeDetector' in window))return null;
-  try{const img=new Image();img.src=dataUrl;await img.decode();const bd=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});const r=await bd.detect(img);return r&&r[0]?r[0].rawValue:null}catch(e){return null}
+  try{const img=new Image();img.src=dataUrl;await img.decode();const bd=newBD(['ean_13','ean_8','upc_a','upc_e']);const r=await bd.detect(img);return r&&r[0]?r[0].rawValue:null}catch(e){return null}
 }
 function bodScan(){
   let photo=null;
   modal(`<h2>📷 Escanear etiqueta</h2>
   <p style="margin-top:0">Haz una foto de la <b>etiqueta</b> (de frente, con buena luz y sin reflejos). Se leen el nombre, la bodega, la D.O., la añada, el formato y la graduación, y si la foto trae el <b>código de barras</b> se busca también en una base de datos de productos.</p>
-  <div class="row" style="flex-wrap:wrap"><button data-act="cam">📷 Hacer foto</button><button class="sec" data-act="gal">🖼 Elegir imagen</button></div>
+  <video id="sc_v" playsinline muted style="width:100%;max-height:230px;background:#000;border-radius:8px;display:none;margin-bottom:8px"></video>
+  <div class="row" style="flex-wrap:wrap"><button data-act="live">📷 Leer código de barras (cámara en directo)</button></div>
+  <div class="row" style="flex-wrap:wrap"><button class="sec" data-act="cam">📷 Foto de la etiqueta</button><button class="sec" data-act="gal">🖼 Elegir imagen</button></div>
   <input id="sc_cam" type="file" accept="image/*" capture="environment" hidden><input id="sc_gal" type="file" accept="image/*" hidden>
   <div id="sc_ph" style="margin:8px 0"></div><small id="sc_st" class="muted"></small>
   <label class="fl"><span>…o escribe el código de barras (los números de debajo)</span><div class="row" style="margin:0"><input id="sc_ean" inputmode="numeric" placeholder="8410000000000" style="flex:1"><button class="sec" data-act="ean">Buscar</button></div></label>
@@ -2124,9 +2127,65 @@ function bodScan(){
     else if(a==='cam')$('#sc_cam').click();
     else if(a==='gal')$('#sc_gal').click();
     else if(a==='ean'){const c=$('#sc_ean').value.replace(/\D/g,'');if(c.length<8){toast('Escribe el código completo');return}
-      st.textContent='Buscando '+c+'…';const off=await offLookup(c);finish(null,off,c)}};
+      closeModal();bodFromEan(c)}
+    else if(a==='live'){const v=$('#sc_v');if(CAM){camStop();v.style.display='none';b.textContent='📷 Leer código de barras (cámara en directo)';return}v.style.display='block';st.textContent='Apunta al código de barras de la botella…';const ok=await camStart(v,code=>{camStop();bodFromEan(code)},m=>{st.textContent=m});if(!ok)v.style.display='none';else b.textContent='⏹ Parar la cámara'}};
 }
 
+async function bodFromEan(c,photo){
+  c=String(c||'').replace(/\D/g,'');if(c.length<6)return;
+  const ex=S.bod.find(b=>b.ean===c);
+  if(ex){closeModal();toast('Ya la tienes: '+ex.name);bodEdit(ex);return}
+  toast('Buscando '+c+' en la base de datos…');
+  const off=await offLookup(c);
+  if(!off||!off.name){
+    modal(`<h2>Código ${esc_(c)}</h2><p>Este código no está en la base de datos pública de productos (a los vinos pequeños les pasa a menudo). Puedes buscarlo en Google y copiar el nombre, o crear ya la ficha con el código: la próxima vez que lo escanees se reconocerá solo.</p><div class="row" style="flex-wrap:wrap"><button class="sec" data-act="g">🔎 Buscar el código en Google</button><button data-act="mk">✍ Crear la ficha con este código</button><button class="sec" data-act="cancel">Cancelar</button></div>`);
+    $('#box').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;if(a==='cancel')closeModal();else if(a==='g')window.open('https://www.google.com/search?q='+encodeURIComponent(c+' vino'),'_blank','noopener');else if(a==='mk')bodOpenFrom(null,c,photo)};
+    return;
+  }
+  bodOpenFrom(off,c,photo);
+}
+function bodOpenFrom(off,c,photo){
+  const r={};
+  if(off){['name','maker','cl','pais'].forEach(k=>{if(off[k])r[k]=off[k]});
+    const g=parseWineLabel([off.name,off.maker].filter(Boolean).join(' '),[]);['type','year','origin'].forEach(k=>{if(g[k])r[k]=g[k]});if(!r.pais&&g.pais)r.pais=g.pais;if(off.abv)r.notes=off.abv}
+  r.ean=c;
+  const def={type:'Tinto',pais:'España',cl:'75',copas:'5',iva:'10',stock:'0',min:'0'};
+  Object.keys(r).forEach(k=>{if(r[k]!==undefined&&r[k]!=='')def[k]=r[k]});
+  if(def.type&&!BODT.includes(def.type))def.type='Otro';
+  if(['Agua','Café','Infusión','Zumo','Refresco','Cóctel / combinado','Snack','Cerveza'].includes(def.type))def.copas='';
+  closeModal();bodEdit(null,{def,photo});
+  toast(off?'Datos encontrados. Revisa y completa precios y stock.':'Rellena el nombre y los precios: el código queda guardado.');
+}
+function eanUi(kind,coll){
+  return obj=>{
+    const lab=$('#f_ean')&&$('#f_ean').closest('.fl');if(!lab)return;
+    const own=S[coll].some(x=>x.id===obj.id)?codeOf(kind,obj):'';
+    lab.insertAdjacentHTML('beforebegin',`<div class="fl"><video id="ee_v" playsinline muted style="width:100%;max-height:220px;background:#000;border-radius:8px;display:none;margin-bottom:6px"></video><div class="row" style="flex-wrap:wrap"><button type="button" class="sec" id="ee_cam">📷 Leer el código de barras del envase</button>${own?'<button type="button" class="sec" id="ee_pr">🖨 Imprimir etiqueta propia</button>':''}</div>${own?`<small class="muted">Código propio para almacén (entradas y salidas): <b>${esc_(own)}</b></small>`:'<small class="muted">Al guardar tendrá su código propio para etiquetas y para el escáner de almacén.</small>'}<small id="ee_msg" class="muted" style="display:block"></small></div>`);
+    $('#box').addEventListener('click',async e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.id==='ee_cam'){
+        const v=$('#ee_v'),say=t=>{const m=$('#ee_msg');if(m)m.textContent=t},txt='📷 Leer el código de barras del envase';
+        if(CAM){camStop();v.style.display='none';b.textContent=txt;return}
+        v.style.display='block';say('Apunta al código de barras…');
+        const ok=await camStart(v,async code=>{camStop();v.style.display='none';b.textContent=txt;await eanFill(kind,code,obj)},say);
+        if(!ok)v.style.display='none';else b.textContent='⏹ Parar la cámara';
+      }else if(b.id==='ee_pr')printHtml(labelsHtml([obj],kind,codeMap(),cOpt),'a4');
+    });
+  };
+}
+async function eanFill(kind,code,obj){
+  const say=t=>{const m=$('#ee_msg');if(m)m.textContent=t},fl=(k,v,force)=>{const el=$('#f_'+k);if(!el||v==null||v==='')return;if(force||!String(el.value||'').trim()){if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v||o.text===v))return;el.value=v}};
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  const h=codeLookup(code);
+  if(h&&h.o.id!==obj.id){say('Ese código ya pertenece a «'+h.o.name+'». Se queda como estaba.');toast('Código ya usado por '+h.o.name);return}
+  fl('ean',code,true);say('Código '+code+' leído. Buscando datos del producto…');
+  const off=await offLookup(code);
+  if(off&&off.name){
+    fl('name',off.name);
+    if(kind==='bod'){const g=parseWineLabel([off.name,off.maker].filter(Boolean).join(' '),[]);fl('type',g.type);fl('cl',off.cl);fl('pais',off.pais||g.pais);fl('origin',g.origin);fl('year',g.year);fl('maker',off.maker)}
+    say('✔ Datos encontrados: '+off.name+(off.q?' · envase '+off.q:'')+'. Revisa y completa precios y stock.');
+  }else say('✔ Código guardado en la ficha. No está en la base pública de productos: escribe el nombre y quedará vinculado para siempre.');
+}
 function bodOrig(b){return [b.origin||'(sin D.O.)'].join('')}
 function vBod(){
   if(bodView==='tabla'){
@@ -4000,20 +4059,87 @@ function codeLookup(raw){
   return m.byCode.get(c)||m.byCode.get('0'+c)||(c.length===13&&c[0]==='0'?m.byCode.get(c.slice(1)):null)||null;
 }
 
+/* ---- v28: lector de códigos de barras propio (EAN-13, EAN-8, UPC-A) para móviles sin BarcodeDetector ---- */
+const BC_L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const BC_PAR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+const BC_PAT=(()=>{const runs=s=>{const r=[];let c=s[0],n=0;for(const ch of s){if(ch===c)n++;else{r.push(n);c=ch;n=1}}r.push(n);return r};
+  const flip=s=>s.split('').map(x=>x==='0'?'1':'0').join('');
+  const P=[];for(let d=0;d<10;d++){const l=BC_L[d],r=flip(l),g=r.split('').reverse().join('');P.push({d,t:'L',r:runs(l)},{d,t:'G',r:runs(g)},{d,t:'R',r:runs(r)})}return P})();
+function eanMatch(runs,types){let best=null,be=1e9;for(const p of BC_PAT){if(types.indexOf(p.t)<0)continue;let e=0;for(let i=0;i<4;i++){const x=runs[i]-p.r[i];e+=x*x}if(e<be){be=e;best=p}}
+  return be<=1.1?best:null}
+function eanCheckOk(s){let a=0;for(let i=0;i<s.length-1;i++)a+=(+s[i])*(((s.length-1-i)%2)?3:1);return (10-a%10)%10===+s[s.length-1]}
+function eanFromRuns(r,i0){
+  /* r[i0] es la primera barra del inicio (101). Devuelve código o null */
+  const m=(r[i0]+r[i0+1]+r[i0+2])/3;if(m<1)return null;
+  for(let k=0;k<3;k++){const q=r[i0+k]/m;if(q<0.55||q>1.8)return null}
+  const T=(a,n)=>{let s=0;for(let i=0;i<n;i++)s+=r[a+i];return s};
+  const tryLen=(nd)=>{ /* nd dígitos por mitad: 6 (EAN-13) o 4 (EAN-8) */
+    let p=i0+3,par='',L=[],R=[];
+    if(p+nd*4+5+nd*4+3>r.length)return null;
+    for(let d=0;d<nd;d++){const s=T(p,4);if(s<=0)return null;const u=s/7,n=[0,1,2,3].map(i=>r[p+i]/u);const x=eanMatch(n,'LG');if(!x)return null;par+=x.t;L.push(x.d);p+=4}
+    const mid=T(p,5)/5;if(mid<=0||Math.abs(mid-m)/m>0.6)return null;
+    for(let i=0;i<5;i++){const q=r[p+i]/mid;if(q<0.5||q>1.9)return null}
+    p+=5;
+    for(let d=0;d<nd;d++){const s=T(p,4);if(s<=0)return null;const u=s/7,n=[0,1,2,3].map(i=>r[p+i]/u);const x=eanMatch(n,'R');if(!x)return null;R.push(x.d);p+=4}
+    let code;
+    if(nd===6){const f=BC_PAR.indexOf(par);if(f<0)return null;code=f+L.join('')+R.join('')}
+    else{if(par!=='LLLL')return null;code=L.join('')+R.join('')}
+    return eanCheckOk(code)?code:null;
+  };
+  return tryLen(6)||tryLen(4);
+}
+function eanScanLine(row,w){
+  /* row: luminancias 0..255 de una línea */
+  let mn=255,mx=0;for(let i=0;i<w;i++){const v=row[i];if(v<mn)mn=v;if(v>mx)mx=v}
+  if(mx-mn<40)return null;
+  const th=(mn+mx)/2,runs=[];let cur=row[0]<th,n=0,first=cur;
+  for(let i=0;i<w;i++){const d=row[i]<th;if(d===cur)n++;else{runs.push(n);cur=d;n=1}}runs.push(n);
+  /* runs[0] es oscuro si first; buscamos índices donde la primera sea barra */
+  for(let rev=0;rev<2;rev++){
+    const R=rev?runs.slice().reverse():runs,fd=rev?((runs.length%2)?first:!first):first;
+    for(let i=fd?0:1;i+3<R.length;i+=2){const c=eanFromRuns(R,i);if(c)return c}
+  }
+  return null;
+}
+function eanScanGray(g,w,h,step){
+  const row=new Float32Array(w);
+  for(let y=Math.floor(h*0.12);y<h*0.9;y+=step){
+    for(let x=0;x<w;x++){let s=0,n=0;for(let k=-1;k<=1;k++){const yy=y+k;if(yy>=0&&yy<h){s+=g[yy*w+x];n++}}row[x]=s/n}
+    const c=eanScanLine(row,w);if(c)return c;
+  }
+  return null;
+}
+function eanDecodeImage(img,w,h){
+  /* img: ImageData.data (RGBA) */
+  const g=new Uint8Array(w*h);for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=(img[j]*77+img[j+1]*150+img[j+2]*29)>>8;
+  let c=eanScanGray(g,w,h,Math.max(2,Math.round(h/60)));if(c)return c;
+  const t=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)t[x*h+y]=g[y*w+x];
+  return eanScanGray(t,h,w,Math.max(2,Math.round(w/60)));
+}
+class SoftBD{
+  constructor(){this.cv=document.createElement('canvas')}
+  async detect(src){
+    const sw=src.videoWidth||src.naturalWidth||src.width,sh=src.videoHeight||src.naturalHeight||src.height;if(!sw||!sh)return [];
+    const sc=Math.min(1,1100/Math.max(sw,sh)),w=Math.round(sw*sc),h=Math.round(sh*sc);
+    this.cv.width=w;this.cv.height=h;const cx=this.cv.getContext('2d',{willReadFrequently:true});cx.drawImage(src,0,0,w,h);
+    const c=eanDecodeImage(cx.getImageData(0,0,w,h).data,w,h);return c?[{rawValue:c}]:[];
+  }
+}
+const newBD=fm=>('BarcodeDetector' in window)?new BarcodeDetector({formats:fm}):new SoftBD();
+
 /* ---- Cámara + lector ---- */
 let CAM=null;
 function camStop(){if(CAM){try{clearInterval(CAM.t)}catch(e){}try{CAM.s.getTracks().forEach(t=>t.stop())}catch(e){}CAM=null}}
 async function camStart(video,onCode,msg){
   camStop();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('La cámara no está disponible aquí. Usa un lector de códigos o escribe el número.');return false}
-  if(!('BarcodeDetector' in window)){msg('Este navegador no lee códigos con la cámara (funciona en Chrome para Android y Windows reciente). Usa un lector de códigos o escribe el número.');return false}
   let fm=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];
-  try{const sup=await BarcodeDetector.getSupportedFormats();fm=fm.filter(f=>sup.includes(f))}catch(e){}
-  if(!fm.length){msg('Este equipo no puede leer códigos con la cámara. Usa un lector.');return false}
+  if('BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats();fm=fm.filter(f=>sup.includes(f))}catch(e){}}
+  if(!fm.length)fm=['ean_13'];
   try{
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
     video.srcObject=s;await video.play();
-    const bd=new BarcodeDetector({formats:fm});let last='',lt=0,busy=false;
+    const bd=newBD(fm);let last='',lt=0,busy=false;
     const t=setInterval(async()=>{if(busy||video.readyState<2)return;busy=true;try{const r=await bd.detect(video);if(r&&r[0]){const v=r[0].rawValue,n=Date.now();if(v!==last||n-lt>2000){last=v;lt=n;onCode(v)}}}catch(e){}busy=false},250);
     CAM={s,t};return true;
   }catch(e){msg('No se pudo abrir la cámara. Permite el acceso o usa un lector.');return false}
@@ -4041,7 +4167,7 @@ function almScan(){
     const c=String(raw||'').trim();if(!c)return;
     try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
     const h=codeLookup(c);const unk=$('#sc_unk');if(unk)unk.innerHTML='';
-    if(!h){msg('Código '+c+' no reconocido.');if(unk)unk.innerHTML=`<div class="card"><b>Código ${esc_(c)} no reconocido.</b> Vincúlalo a un producto para la próxima vez:<div class="row" style="margin-top:6px"><input id="sc_lk" list="dl_ing" placeholder="Producto…" style="flex:1"><button data-lk="${esc_(c)}">Vincular</button></div></div>`;return}
+    if(!h){msg('Código '+c+' no reconocido.');if(unk)unk.innerHTML=`<div class="card"><b>Código ${esc_(c)} no reconocido.</b> Vincúlalo a un producto para la próxima vez:<div class="row" style="margin-top:6px"><input id="sc_lk" list="dl_ing" placeholder="Producto…" style="flex:1"><button data-lk="${esc_(c)}">Vincular</button><button class="sec" data-nb="${esc_(c)}">🍷 Bebida nueva</button></div></div>`;return}
     if(h.t!=='ing'&&h.t!=='bod'){msg('«'+h.o.name+'» es un plato o menú, no un producto de almacén.');return}
     const l=scLines.find(x=>x.t===h.t&&x.id===h.o.id);if(l)l.q+=1;else scLines.push({t:h.t,id:h.o.id,q:1});
     msg('✔ '+h.o.name);draw();
@@ -4053,7 +4179,8 @@ function almScan(){
     if(b.dataset.sm){scMode=b.dataset.sm;box.querySelectorAll('[data-sm]').forEach(x=>x.className=x.dataset.sm===scMode?'':'sec');draw();return}
     if(b.dataset.sq){const[i,d]=b.dataset.sq.split('|');const l=scLines[+i];if(l){l.q=Math.max(0,Math.round((l.q+(+d))*1000)/1000);draw()}return}
     if(b.dataset.rm){scLines.splice(+b.dataset.rm,1);draw();return}
-    if(b.dataset.lk){const i=S.ing.find(x=>normS(x.name)===normS($('#sc_lk').value));if(!i){toast('Elige un producto de la lista');return}i.ean=b.dataset.lk;codeMapBust();save();hit(b.dataset.lk);return}
+    if(b.dataset.nb){closeModal();bodFromEan(b.dataset.nb);return}
+    if(b.dataset.lk){const i=S.ing.find(x=>normS(x.name)===normS($('#sc_lk').value))||S.bod.find(x=>normS(x.name)===normS($('#sc_lk').value));if(!i){toast('Elige un producto de la lista');return}i.ean=b.dataset.lk;codeMapBust();save();hit(b.dataset.lk);return}
     if(b.dataset.act==='cam'){const v=$('#sc_v');if(CAM){camStop();v.style.display='none';b.textContent='📷 Usar la cámara';return}v.style.display='block';const ok=await camStart(v,hit,msg);if(!ok)v.style.display='none';else b.textContent='⏹ Parar la cámara';return}
     if(b.dataset.act==='cancel'){closeModal();return}
     if(b.dataset.act==='ok'){
@@ -4069,6 +4196,70 @@ function almScan(){
   const inp=$('#sc_in');
   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=inp.value;inp.value='';hit(v);inp.focus()}};
   try{if(matchMedia('(pointer:fine)').matches)setTimeout(()=>inp.focus(),60)}catch(e){}
+}
+/* ---- v27: escáner universal (cámara del móvil, lector de mano o código escrito) ---- */
+const SC_INV=['alm','bod','ing','buy','pre','alb','mov'];
+let SCP=null;
+function scpMsg(t,a){const m=$('#scm');if(m)m.textContent=t;const e=$('#sca');if(e)e.innerHTML=a||''}
+function scanAct(raw){
+  const c=String(raw||'').replace(/\s+/g,'').trim();if(!c)return;
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  const h=codeLookup(c),say=(t,a)=>{if($('#scp'))scpMsg(t,a);else toast(t)};
+  if(!h){say('Código '+c+' no reconocido. Si quieres, vincúlalo a un producto:',`<input id="sclk" list="dl_scl" placeholder="Producto al que pertenece…" style="flex:1;min-width:120px"><button data-sc="lk|${esc_(c)}">Vincular</button><button class="sec" data-sc="nb|${esc_(c)}">🍷 Es una bebida nueva</button><datalist id="dl_scl">${S.ing.concat(S.bod).map(o=>`<option value="${esc_(o.name)}">`).join('')}</datalist>`);return}
+  const o=h.o;
+  if(tab==='tpv'&&tpvTab==='caja'){
+    if(h.t==='ing'||h.t==='ela'){say('«'+o.name+'» es un ingrediente: no se vende en la TPV.');return}
+    if(h.t==='menu'||h.t==='esc'){addTk(h.t,o.id,'');say('✔ Añadido: '+o.name);return}
+    if(h.t==='bod'){const bot=num(o.pvp)>0,cop=num(o.pvpc)>0;addTk('bod',o.id,bot||!cop?'botella':'copa');say('✔ Añadido: '+o.name+(bot&&cop?' (botella)':''),bot&&cop?`<button class="sec" data-sc="copa|${o.id}">↔ Era una copa</button>`:'');return}
+  }
+  const T={esc:['Escandallo','esc'],ing:['Ingrediente','ing'],ela:['Elaboración','ela'],menu:['Menú','menu'],bod:['Bodega','bod']}[h.t];if(!T)return;
+  const pv=o.pvp||o.price;
+  const info=[T[0],pv?'PVP '+eur(num(pv)):'',o.stock!=null&&o.stock!==''?'stock '+o.stock+(h.t==='ing'?' '+(o.unit||''):' ud'):''].filter(Boolean).join(' · ');
+  say('✔ '+o.name+' — '+info,`<button data-sc="go|${T[1]}|${o.id}">Abrir ficha</button>`);
+}
+function scpStopCam(){if(SCP){try{clearInterval(SCP.t)}catch(e){}try{SCP.s.getTracks().forEach(t=>t.stop())}catch(e){}SCP=null}}
+async function scpCam(){
+  const v=$('#scv');if(!v)return;scpStopCam();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scpMsg('La cámara no está disponible aquí. Escribe el número del código o usa un lector.');return}
+  let fm=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];
+  if('BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats();fm=fm.filter(f=>sup.includes(f))}catch(e){}}
+  if(!fm.length)fm=['ean_13'];
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    if(!$('#scp')){s.getTracks().forEach(t=>t.stop());return}
+    v.srcObject=s;await v.play();
+    const bd=newBD(fm);let last='',lt=0,busy=false;
+    const t=setInterval(async()=>{if(busy||v.readyState<2)return;busy=true;try{const r=await bd.detect(v);if(r&&r[0]){const x=r[0].rawValue,n=Date.now();if(x!==last||n-lt>2500){last=x;lt=n;scanAct(x)}}}catch(e){}busy=false},250);
+    SCP={s,t};
+  }catch(e){scpMsg('No se pudo abrir la cámara. Permite el acceso a la cámara en el navegador, o escribe el número del código.')}
+}
+function scpClose(){scpStopCam();const d=$('#scp');if(d)d.remove();document.body.classList.remove('scon')}
+function scpOpen(){
+  if($('#scp'))return;
+  const d=document.createElement('div');d.id='scp';
+  d.innerHTML='<video id="scv" playsinline muted></video><div class="scb"><b id="scm">Apunta al código de barras…</b><div class="row" style="margin:4px 0;flex-wrap:nowrap"><input id="scin" inputmode="numeric" autocomplete="off" placeholder="Escribe o pega el código + Intro"><button class="sec" id="scx">✕</button></div><div id="sca" class="row" style="flex-wrap:wrap;margin:0"></div></div>';
+  document.body.appendChild(d);document.body.classList.add('scon');
+  d.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.id==='scx'){scpClose();return}
+    const p=String(b.dataset.sc||'').split('|');
+    if(p[0]==='nb'){scpClose();bodFromEan(p[1]);return}
+    if(p[0]==='lk'){const nm=normS(($('#sclk')||{}).value);const o=S.ing.find(x=>normS(x.name)===nm)||S.bod.find(x=>normS(x.name)===nm);if(!o){toast('Elige un producto de la lista');return}o.ean=p[1];codeMapBust();save();scanAct(p[1])}
+    else if(p[0]==='copa'){const i=tk.lines.findIndex(l=>l.t==='bod'&&l.id===p[1]&&l.ser==='botella'&&!(l.sent>0));if(i>=0){tk.lines[i].qty--;if(tk.lines[i].qty<=0)tk.lines.splice(i,1)}addTk('bod',p[1],'copa');scpMsg('✔ Añadido como copa')}
+    else if(p[0]==='go'){const o=find({esc:S.esc,ing:S.ing,ela:S.ela,menu:S.menu,bod:S.bod}[p[1]]||[],p[2]);if(o){tab=p[1];q=o.name;repOn=false;render()}}
+  };
+  $('#scin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value;e.target.value='';scanAct(v)}};
+}
+if(!KIOSK){
+  const f=document.createElement('button');f.id='scfab';f.title='Escáner de códigos';f.textContent='📷';document.body.appendChild(f);
+  f.onclick=()=>{if($('#scp')){scpClose();return}if(SC_INV.includes(tab)){almScan();return}scpOpen();scpCam()};
+  let kb='',kt=0;
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey)return;
+    const n=Date.now();if(n-kt>80)kb='';kt=n;
+    if(e.key==='Enter'){const c=kb;kb='';const a=document.activeElement;if(/^\d{6,14}$/.test(c)&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&$('#modal').classList.contains('hidden')){e.preventDefault();scanAct(c)}return}
+    if(e.key.length===1)kb=/\d/.test(e.key)?kb+e.key:'';
+  },true);
 }
 
 /* ---- Alérgenos y precios para carteles ---- */
