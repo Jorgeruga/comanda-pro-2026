@@ -122,8 +122,8 @@ body.tphotos .pg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .pv{border-radius:12px}
 
 /* ComandaPro: marca, fondo naranja y fotos */
-:root{--cre:#fde1bd;--cre2:#fffaf1;--bor:#efc791}
-html,body{background:#fcd9a9;background:linear-gradient(180deg,#ffb066 0,#fdd19a 280px,#fde3c0 700px,#fde3c0 100%) fixed}
+:root{--cre:#ffc98a;--cre2:#fff3e0;--bor:#f0a24a}
+html,body{background:#ffb35c;background:linear-gradient(180deg,#ff8a1f 0,#ffa64d 280px,#ffbf7a 700px,#ffc98a 100%) fixed}
 header{background:linear-gradient(120deg,#c2410c,#ea7a14 55%,#ffa03c);color:#fff;box-shadow:0 3px 12px #7c2d1255}
 header h1.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:.2px}
 header .lg{width:36px;height:36px;border-radius:10px;box-shadow:0 2px 6px #0004}
@@ -1937,7 +1937,9 @@ function globalGroups(){
 }
 const menuFields=()=>[
   {k:'name',l:'Nombre del menú'},
-  {k:'type',l:'Tipo',t:'select',opts:['Menú del día','Carta','Desayuno buffet','Media pensión','Banquete / evento','Otro']},
+  {k:'type',l:'Tipo',t:'select',opts:['Menú del día','Menú degustación','Menú especial 2 personas','Menú infantil','Carta','Desayuno buffet','Media pensión','Banquete / evento','Otro']},
+  {k:'pan',l:'Pan',t:'select',opts:['Pan incluido en el precio','Pan aparte (se cobra)']},
+  {k:'beb',l:'Bebida',t:'select',opts:['Bebida incluida en el precio','Bebida aparte (se cobra)']},
   {k:'price',l:'Precio por persona (€, con IVA)',t:'number'},
   {k:'iva',l:'IVA del menú (%)',t:'number'},
   {k:'pax',l:'Comensales previstos',t:'number'},
@@ -2323,9 +2325,10 @@ function tpvOrdered(tab,items){
   const pos=new Map(def.map((x,i)=>[x.key,i]));
   return def.sort((a,b)=>ix(a.key)-ix(b.key)||pos.get(a.key)-pos.get(b.key));
 }
-function tpvTabs(){return tpvCafe()?TPV_CAFE.map(k=>TPV_TABS.find(t=>t[0]===k)):TPV_TABS}
+function tpvTabs(){return tpvCafe()?TPV_CAFE.map(k=>TPV_TABS.find(t=>t[0]===k)):TPV_TABS.slice(0,2)}
 function tpvCatHtml(){
   if(tpvCafe()){if(tpvCat&&!tpvFoldIds().includes(tpvCat)&&tpvCat!=='menus')tpvCat=''}else if(!tpvTabs().some(t=>t[0]===tpvCat))tpvCat=tpvTabs()[0][0];
+  if(!tpvCafe()&&tpvCat==='carta')return cartaTpvHtml();
   const ql=normS(tpvQ),L=tpvLay(tpvCat),on=tpvPhOn();
   const tile=it=>`<button class="pb${on?' pbp':''}${L.h.includes(it.key)?' hid':''}" data-k="${esc_(it.key)}" data-add="${it.t}|${it.id}|${it.ser}">${on?`<i class="pi" style="background-image:url('${phFor(it.t,it.id,it.label)}')"></i>`:''}<span>${esc_(it.label)}</span><b>${it.price>0?eur(it.price):'sin precio'}</b></button>`;
   if(tpvCafe()&&!tpvCat){
@@ -2337,7 +2340,7 @@ function tpvCatHtml(){
   let all=tpvItems(tpvCat);
   if(tpvCat==='menus'){
     let ms=tpvOrdered('menus',all).filter(x=>(tpvEdit||!L.h.includes(x.key))&&(!ql||normS(x.name).includes(ql)));
-    return `<div data-grid="1" class="mgr">`+(ms.length?ms.map(x=>{const m=x.m;return `<div class="card${L.h.includes(x.key)?' hid':''}" data-k="${esc_(x.key)}"><div class="mh"><div><b>${esc_(m.name)}</b><br><small>${esc_(m.type||'')} · precio por persona</small></div><button data-add="menu|${m.id}|">${eur(num(m.price))} · Añadir menú</button></div>${(m.lines||[]).map(l=>{const it=mlItem(l);return it?`<div class="md"><span><small>${esc_(l.course)}</small> ${esc_(it.name)}</span><b>${eur(it.price)}</b><button class="sec" data-add="${it.t}|${it.id}|${it.ser}">+</button></div>`:''}).join('')}</div>`}).join(''):'<p class="empty">No hay menús. Créalos en «Menús y bodega».</p>')+'</div>';
+    return `<div data-grid="1" class="mgr">`+(ms.length?ms.map(x=>{const m=x.m;return `<div class="card${L.h.includes(x.key)?' hid':''}" data-k="${esc_(x.key)}"><div class="mh"><div><b>${esc_(m.name)}</b><br><small>${esc_(m.type||'')} · precio por persona · ${m.pan==='Pan aparte (se cobra)'?'🥖 pan aparte':'🥖 pan incluido'} · ${m.beb==='Bebida aparte (se cobra)'?'🍷 bebida aparte':'🍷 bebida incluida'}</small></div><button data-add="menu|${m.id}|">${eur(num(m.price))} · Añadir menú</button></div>${(m.lines||[]).map(l=>{const it=mlItem(l);return it?`<div class="md"><span><small>${esc_(l.course)}</small> ${esc_(it.name)}</span><b>${eur(it.price)}</b><button class="sec" data-add="${it.t}|${it.id}|${it.ser}">+</button></div>`:''}).join('')}</div>`}).join(''):'<p class="empty">No hay menús. Créalos en «Menús y bodega».</p>')+'</div>';
   }
   let chips='';
   if(tpvCat==='carta'){const gs=[...new Set(all.map(x=>x.grp))];if(gs.length>1){chips=`<div class="chips" style="margin-bottom:8px"><button class="${tpvSub?'sec':''}" data-sub="">Todos</button>${gs.map(g=>`<button class="${tpvSub===g?'':'sec'}" data-sub="${esc_(g)}">${esc_(g)}</button>`).join('')}</div>`}if(tpvSub&&!gs.includes(tpvSub))tpvSub=''}
@@ -2348,10 +2351,10 @@ function tpvCatHtml(){
   return chips+help+`<div class="pg" data-grid="1">${vis.map(tile).join('')}</div>`;
 }
 function tpvBarHtml(){
-  const L=tpvLay(tpvCat),n=tpvItems(tpvCat).filter(x=>L.h.includes(x.key)).length;
+  const L=tpvLay(tpvCat),inC=!tpvCafe()&&tpvCat==='carta',n=inC?0:tpvItems(tpvCat).filter(x=>L.h.includes(x.key)).length;
   const cafe=tpvCafe(),f=cafe&&tpvCat?foldById(tpvCat)||(tpvCat==='menus'?{ico:'🍱',name:'Menús'}:null):null;
   const head=cafe?(f?`<button class="sec" data-tc="">← Carpetas</button><b class="fhead">${esc_(f.ico)} ${esc_(f.name)}</b>`:'<b class="fhead">📁 Carpetas</b>'):tpvTabs().map(c=>`<button class="${tpvCat===c[0]?'':'sec'}" data-tc="${c[0]}">${c[1]}</button>`).join('');
-  return `<div class="chips">${head}</div><input id="tq" placeholder="Buscar…" value="${esc_(tpvQ)}"><div class="row" style="margin:0;flex-wrap:wrap;gap:6px">${!cafe||f?`<button class="${tpvEdit?'':'sec'}" id="ted" title="Ordenar los iconos">${tpvEdit?'✔ Listo':'✋ Ordenar'}</button>`:''}${n?`<button class="sec" id="trs">↺ Restaurar (${n})</button>`:''}${cafe?'<button class="sec" id="tfold" title="Crear, renombrar u ordenar carpetas">⚙ Carpetas</button>':''}<button class="${tpvCafe()?'':'sec'}" id="tcm" title="TPV sencilla para cafetería, con carpetas">☕ Modo cafetería</button></div>`;
+  return `<div class="chips">${head}</div><input id="tq" placeholder="Buscar…" value="${esc_(tpvQ)}"><div class="row" style="margin:0;flex-wrap:wrap;gap:6px">${(!cafe&&!inC)||f?`<button class="${tpvEdit?'':'sec'}" id="ted" title="Ordenar los iconos">${tpvEdit?'✔ Listo':'✋ Ordenar'}</button>`:''}${n?`<button class="sec" id="trs">↺ Restaurar (${n})</button>`:''}${cafe?'<button class="sec" id="tfold" title="Crear, renombrar u ordenar carpetas">⚙ Carpetas</button>':''}<button class="${tpvCafe()?'':'sec'}" id="tcm" title="TPV sencilla para cafetería, con carpetas">☕ Modo cafetería</button></div>`;
 }
 /* arrastrar para ordenar (ratón y táctil) y pulsación larga para quitar */
 function tpvGestures(root,redraw){
@@ -2414,8 +2417,10 @@ function tpvCaja(){
     if(d.add){
       if(Date.now()-tpvLP<900)return;
       if(tpvEdit){const t=b.closest('[data-k]');if(t&&t.classList.contains('hid')){const L=tpvLay(tpvCat);tpvLaySet(tpvCat,L.o,L.h.filter(k=>k!==t.dataset.k));tpvCaja()}return}
-      const p=d.add.split('|');addTk(p[0],p[1],p[2])}
-    else if(d.tc!==undefined){tpvCat=d.tc;tpvSub='';if(tpvCafe()){tpvQ='';tpvEdit=false}tpvCaja()}
+      const p=d.add.split('|');if(p[0]==='menu')menuAdd(p[1]);else addTk(p[0],p[1],p[2])}
+    else if(d.cg!==undefined){tpvCG=d.cg;tpvCS='';tpvQ='';tpvCaja()}
+    else if(d.cs!==undefined){tpvCS=d.cs;tpvCaja()}
+    else if(d.tc!==undefined){tpvCat=d.tc;tpvSub='';tpvCG='';tpvCS='';if(tpvCafe()){tpvQ='';tpvEdit=false}tpvCaja()}
     else if(d.sub!==undefined){tpvSub=d.sub;cat()}
     else if(b.id==='ted'){tpvEdit=!tpvEdit;tpvCaja()}
     else if(b.id==='trs'){const L=tpvLay(tpvCat);tpvLaySet(tpvCat,L.o,[]);tpvCaja()}
@@ -2437,6 +2442,71 @@ function tpvCaja(){
     else if(b.id==='tsave')tkSave();
     else if(b.id==='tpay')tkPay();
   };
+}
+
+/* ---- v29: TPV restaurante = Carta (cartas → carpetas) + Menús ---- */
+let tpvCG='',tpvCS='';
+const CG_ICO=[[/infantil|ni[nñ]o|peque/i,'🧒'],[/cafeter/i,'☕'],[/celiac|sin gluten/i,'🌾'],[/vegetar|vegan/i,'🥬'],[/restaur/i,'🍽']];
+const cgIco=g=>{const r=CG_ICO.find(x=>x[0].test(g));return r?r[1]:'📖'};
+const SEC_ICO=[[/entrante|aperitiv/i,'🥟'],[/primer/i,'🥗'],[/segund|principal|carne|pescado/i,'🍖'],[/guarn/i,'🍟'],[/postre/i,'🍰'],[/vino|bodega|tint|blanc|rosad|cava|bebida/i,'🍷'],[/pan/i,'🥖']];
+const secIco=n=>{const r=SEC_ICO.find(x=>x[0].test(n));return r?r[1]:'🍽'};
+const cgOf=c=>(c.grupo||'Restaurante');
+function cgList(){return [...new Set(toArr(S.cartas).filter(c=>c.kind!=='menu').map(cgOf))]}
+function cgFolders(g){
+  const F=[],get=(id,name,ico)=>{let f=F.find(x=>x.id===id);if(!f){f={id,name,ico,items:[],seen:{}};F.push(f)}return f};
+  const add=(f,it)=>{if(f.seen[it.key])return;f.seen[it.key]=1;f.items.push(it)};
+  const docs=toArr(S.cartas).filter(c=>c.kind!=='menu'&&cgOf(c)===g);
+  docs.filter(c=>c.src==='carta').forEach(c=>{
+    cartaRows(c).filter(r=>!r.hidden&&!r.extra).forEach(r=>{const e=find(S.esc,r.key);if(!e||!(num(e.pvp)>0))return;
+      const tb=tpvTabOf(e);
+      if(tb==='pan')add(get('pan','Pan','🥖'),escIt(e));
+      else if(tb==='cafe')add(get('bod','Bodega','🍷'),escIt(e));
+      else add(get('s:'+r.sec,r.sec,secIco(r.sec)),escIt(e))})});
+  docs.filter(c=>c.src==='bod').forEach(c=>{
+    cartaRows(c).filter(r=>!r.hidden&&!r.extra).forEach(r=>{const b=find(S.bod,r.key);if(!b)return;
+      bodIts(b).forEach(x=>{if(x.price>0)add(get('bod','Bodega','🍷'),x)})})});
+  if(docs.length)S.esc.forEach(e=>{if(num(e.pvp)>0&&tpvTabOf(e)==='pan')add(get('pan','Pan','🥖'),escIt(e))});
+  const ord=f=>f.id==='pan'?99:f.id==='bod'?98:(i=>i<0?50:i)(SEC_ORD.indexOf(f.name));
+  return F.filter(f=>f.items.length).sort((a,b)=>ord(a)-ord(b));
+}
+function cartaTpvHtml(){
+  const on=true,ql=normS(tpvQ);
+  const ctile=it=>`<button class="pb pbp" data-add="${it.t}|${it.id}|${it.ser}"><i class="pi" style="background-image:url('${phFor(it.t,it.id,it.label)}')"></i><span>${esc_(it.label)}</span><b>${it.price>0?eur(it.price):'sin precio'}</b></button>`;
+  const gs=cgList();
+  if(ql){const all=[];gs.forEach(g=>cgFolders(g).forEach(f=>f.items.forEach(x=>all.push(x))));
+    const vs=all.filter(x=>normS(x.name).includes(ql));return vs.length?`<div class="pg">${vs.map(ctile).join('')}</div>`:'<p class="empty">No hay nada con ese nombre en las cartas.</p>'}
+  if(!gs.length)return '<p class="empty">Todavía no hay ninguna carta. Créala en <b>Menús y bodega → Cartas imprimibles</b> (carta restaurante, infantil, cafetería, celíacos…) y márcale los platos.</p>';
+  if(tpvCG&&!gs.includes(tpvCG))tpvCG='';
+  if(!tpvCG){return `<div class="fg">${gs.map(g=>{const n=cgFolders(g).reduce((a,f)=>a+f.items.length,0);return `<button class="fold" data-cg="${esc_(g)}"><i>${cgIco(g)}</i><span>${esc_(g)}</span><small>${n} producto${n===1?'':'s'}</small></button>`}).join('')}</div>`}
+  const F=cgFolders(tpvCG);if(tpvCS&&!F.some(f=>f.id===tpvCS))tpvCS='';
+  const head=`<div class="chips" style="margin-bottom:8px"><button class="sec" data-cg="">← Cartas</button>${tpvCS?`<button class="sec" data-cs="">← ${esc_(tpvCG)}</button>`:''}<b class="fhead">${cgIco(tpvCG)} ${esc_(tpvCG)}${tpvCS?' · '+esc_(F.find(f=>f.id===tpvCS).ico+' '+F.find(f=>f.id===tpvCS).name):''}</b></div>`;
+  if(!F.length)return head+'<p class="empty">Esta carta está vacía. En «Cartas imprimibles» ábrela y marca los platos y bebidas que lleva.</p>';
+  if(!tpvCS)return head+`<div class="fg">${F.map(f=>`<button class="fold" data-cs="${esc_(f.id)}"><i>${f.ico}</i><span>${esc_(f.name)}</span><small>${f.items.length} producto${f.items.length===1?'':'s'}</small></button>`).join('')}</div>`;
+  const f=F.find(x=>x.id===tpvCS);
+  const its=f.items.slice().sort((a,b)=>f.id==='bod'?((BODT.indexOf(a.grp)<0?99:BODT.indexOf(a.grp))-(BODT.indexOf(b.grp)<0?99:BODT.indexOf(b.grp))||a.name.localeCompare(b.name,'es')):a.name.localeCompare(b.name,'es'));
+  return head+`<div class="pg">${its.map(ctile).join('')}</div>`;
+}
+function menuAdd(id){
+  const m=find(S.menu,id);if(!m)return;
+  addTk('menu',id,'');
+  const pan=m.pan==='Pan aparte (se cobra)',beb=m.beb==='Bebida aparte (se cobra)';
+  if(!pan&&!beb)return;
+  const panes=S.esc.filter(e=>tpvTabOf(e)==='pan'&&num(e.pvp)>0);
+  modal(`<h2>${esc_(m.name)}</h2><p>Este menú <b>no incluye</b> ${[pan?'el pan':'',beb?'la bebida':''].filter(Boolean).join(' ni ')} en el precio. ¿Quieres añadirlo al ticket?</p><div class="row" style="flex-wrap:wrap">${pan?`<button data-act="pan">🥖 Añadir pan</button>`:''}${beb?`<button data-act="beb">🍷 Elegir bebida</button>`:''}<button class="sec" data-act="no">No, solo el menú</button></div>`);
+  $('#box').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;closeModal();
+    if(a==='pan'){if(panes.length===1)addTk('esc',panes[0].id,'');else if(panes.length){modal(`<h2>🥖 Pan</h2><div class="row" style="flex-wrap:wrap">${panes.map(e=>`<button data-pid="${e.id}">${esc_(e.name)} · ${eur(num(e.pvp))}</button>`).join('')}<button class="sec" data-act="no">Cancelar</button></div>`);$('#box').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;closeModal();if(x.dataset.pid)addTk('esc',x.dataset.pid,'')}}else toast('No hay pan con precio: créalo en Escandallos con la pestaña «Pan»')}
+    else if(a==='beb'){tpvCat='carta';const g=cgList();tpvCG=g.find(x=>cgFolders(x).some(f=>f.id==='bod'))||'';tpvCS=tpvCG?'bod':'';tpvCaja()}};
+}
+/* ---- Nueva carta con tipo ---- */
+const CG_PRE=['Restaurante','Infantil','Cafetería','Celíacos','Vegetariana'];
+function cartaNewDlg(kind,done){
+  const ex=cgList().filter(x=>!CG_PRE.includes(x)),opts=CG_PRE.concat(ex);
+  modal(`<h2>${kind==='bebidas'?'Nueva bodega / carta de bebidas':'Nueva carta de platos'}</h2><label class="fl"><span>¿Para qué carta es?</span><select id="cn_g">${opts.map(o=>`<option>${esc_(o)}</option>`).join('')}<option value="_n">➕ Otra (escribir nombre)…</option></select></label><label class="fl" id="cn_ow" style="display:none"><span>Nombre del nuevo apartado (ej. carta sin lactosa)</span><input id="cn_o"></label><label class="fl"><span>Nombre del documento</span><input id="cn_n"></label><p class="muted" style="font-size:12px;margin:0 0 8px">Las cartas del mismo apartado se juntan en la TPV (platos + bodega). Las de apartados distintos no se mezclan.</p><div class="row end"><button class="sec" data-act="cancel">Cancelar</button><button data-act="ok">Crear</button></div>`);
+  const g=$('#cn_g'),n=$('#cn_n'),ow=$('#cn_ow'),o=$('#cn_o');let touched=false;
+  const gv=()=>g.value==='_n'?o.value.trim():g.value;
+  const fill=()=>{ow.style.display=g.value==='_n'?'':'none';if(!touched)n.value=(kind==='bebidas'?'Bodega ':'Carta ')+(gv()||'').toLowerCase()};
+  fill();g.onchange=fill;o.oninput=fill;n.oninput=()=>{touched=true};
+  $('#box').onclick=e=>{const a=e.target.dataset.act;if(a==='cancel')closeModal();else if(a==='ok'){const gr=gv();if(!gr){toast('Escribe el nombre del apartado');return}const d=docNew(kind,n.value.trim()||('Carta '+gr));d.grupo=gr;save();closeModal();done(d)}};
 }
 /* ---- v26: carpetas de la TPV de cafetería ---- */
 const FOLD_DEF=[['cafe','☕','Cafés'],['inf','🍵','Infusiones'],['cerv','🍺','Cervezas'],['ref','🥤','Refrescos'],['agua','💧','Aguas'],['zumo','🍊','Zumos'],['vino','🍷','Vinos'],['cock','🍹','Cócteles'],['chup','🥃','Chupitos'],['lic','🍾','Licores'],['snack','🥜','Snacks'],['pin','🍢','Pinchos'],['rac','🍤','Raciones'],['comb','🍔','Platos combinados'],['pan','🥐','Panes y bollería'],['carta','🍽','Platos y carta'],['menus','🍱','Menús']];
@@ -4602,11 +4672,11 @@ function vCartas(){
   const L=S.cartas.slice().sort(byName);
   $('#main').innerHTML=`<div class="bar"><h2>Cartas y menús para imprimir</h2></div>
   <div class="card"><p style="margin-top:0">Cada <b>carta</b> y cada <b>menú</b> es un documento con su propio nombre. Puedes tener varias (carta de verano, carta de vinos, menú infantil, menú de grupos…), <b>editarlas</b> antes de imprimir y sacar <b>una hoja por apartado</b> (primeros, segundos, postres, vinos tintos, blancos, cavas…). Solo salen precios de venta, nunca costes.</p>
-  <div class="row" style="flex-wrap:wrap"><button id="n_pl">➕ Carta de platos</button><button id="n_bd">➕ Carta de bebidas</button><button id="n_mn">➕ Menú</button></div></div>
-  ${L.length?`<div class="grid">${L.map(d=>`<div class="card" style="margin:0"><small class="muted">${DOC_KINDS[d.kind]?DOC_KINDS[d.kind][0]:'Carta'}${d.kind==='menu'&&find(S.menu,d.menu)?' · '+esc_(find(S.menu,d.menu).name):''}</small><h3 style="margin:2px 0 8px">${esc_(d.name||'Sin nombre')}</h3><div class="row" style="flex-wrap:wrap;margin:0"><button data-ed="${d.id}">✏️ Editar</button><button class="sec" data-pr="${d.id}">🖨 Imprimir</button><button class="sec" data-du="${d.id}" title="Duplicar">⧉</button><button class="x" data-dl="${d.id}" title="Eliminar">🗑</button></div></div>`).join('')}</div>`:'<p class="empty">Todavía no has creado ninguna. Empieza con uno de los botones de arriba.</p>'}`;
+  <div class="row" style="flex-wrap:wrap"><button id="n_pl">➕ Carta de platos</button><button id="n_bd">➕ Bodega / bebidas</button><button id="n_mn">➕ Menú</button></div></div>
+  ${L.length?`<div class="grid">${L.map(d=>`<div class="card" style="margin:0"><small class="muted">${DOC_KINDS[d.kind]?DOC_KINDS[d.kind][0]:'Carta'}${d.kind!=='menu'?' · '+esc_(cgOf(d)):''}${d.kind==='menu'&&find(S.menu,d.menu)?' · '+esc_(find(S.menu,d.menu).name):''}</small><h3 style="margin:2px 0 8px">${esc_(d.name||'Sin nombre')}</h3><div class="row" style="flex-wrap:wrap;margin:0"><button data-ed="${d.id}">✏️ Editar</button><button class="sec" data-pr="${d.id}">🖨 Imprimir</button><button class="sec" data-du="${d.id}" title="Duplicar">⧉</button><button class="x" data-dl="${d.id}" title="Eliminar">🗑</button></div></div>`).join('')}</div>`:'<p class="empty">Todavía no has creado ninguna. Empieza con uno de los botones de arriba.</p>'}`;
   const ask2=(t,def)=>{const v=prompt(t,def||'');return v&&v.trim()?v.trim():null};
-  $('#n_pl').onclick=()=>{const n=ask2('Nombre de la carta','Carta de platos');if(n){crtId=docNew('platos',n).id;vCartas()}};
-  $('#n_bd').onclick=()=>{const n=ask2('Nombre de la carta de bebidas','Carta de vinos y bebidas');if(n){crtId=docNew('bebidas',n).id;vCartas()}};
+  $('#n_pl').onclick=()=>cartaNewDlg('platos',d=>{crtId=d.id;vCartas()});
+  $('#n_bd').onclick=()=>cartaNewDlg('bebidas',d=>{crtId=d.id;vCartas()});
   $('#n_mn').onclick=()=>{
     if(!S.menu.length){toast('Primero crea un menú en «Menús»');return}
     modal(`<h2>Nuevo menú imprimible</h2><label class="fl"><span>Menú</span><select id="nm_m">${S.menu.slice().sort(byName).map(m=>`<option value="${m.id}">${esc_(m.name)}</option>`).join('')}</select></label><label class="fl"><span>Nombre del documento</span><input id="nm_n"></label><div class="row end"><button class="sec" data-act="cancel">Cancelar</button><button data-act="ok">Crear</button></div>`);
@@ -4633,6 +4703,7 @@ function cartaEditor(c){
   <label class="fl" style="margin:0;flex:1 1 170px"><span>Diseño</span><select id="c_th"><option value="elegante" ${c.theme==='elegante'?'selected':''}>Elegante (clásico)</option><option value="moderno" ${c.theme==='moderno'?'selected':''}>Moderno oscuro</option><option value="minimal" ${c.theme==='minimal'?'selected':''}>Minimalista</option></select></label>
   <label class="fl" style="margin:0;flex:0 1 110px"><span>Color</span><input id="c_ac" type="color" value="${hex(c.ac)}"></label></div>
   <div class="row" style="flex-wrap:wrap"><label class="fl" style="margin:0;flex:1 1 200px"><span>Título en la hoja</span><input id="c_ti" value="${esc_(c.title)}"></label><label class="fl" style="margin:0;flex:1 1 200px"><span>Subtítulo (opcional)</span><input id="c_su" value="${esc_(c.sub)}"></label></div>
+  ${c.kind!=='menu'?`<label class="fl"><span>Carta de la TPV (Restaurante, Infantil, Cafetería, Celíacos…)</span><input id="c_gr" list="c_grl" value="${esc_(cgOf(c))}"><datalist id="c_grl">${CG_PRE.concat(cgList()).map(o=>`<option value="${esc_(o)}">`).join('')}</datalist></label>`:''}
   <label class="fl"><span>Pie de página</span><input id="c_ft" value="${esc_(c.foot)}"></label>
   <div class="row" style="flex-wrap:wrap;align-items:center"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c_alg" ${c.alg?'checked':''} style="width:auto"> Mostrar alérgenos</label>
   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c_pp" ${c.perPage?'checked':''} style="width:auto"> Una hoja por apartado</label>
@@ -4706,6 +4777,7 @@ function cartaEditor(c){
   };
   const upd=(k,v,redraw)=>{c[k]=v;save();if(redraw){rowsDraw();}drawLay();prev()};
   $('#e_bk').onclick=()=>{crtId=null;vCartas()};
+  if($('#c_gr'))$('#c_gr').onchange=e=>{c.grupo=e.target.value.trim()||'Restaurante';save()};
   $('#e_nm').oninput=e=>{c.name=e.target.value;save();$('#main h2').textContent='✏️ '+(c.name||'Sin nombre')};
   const cm=$('#c_menu');if(cm)cm.onchange=e=>{c.menu=e.target.value;if(c.ov)c.ov.mprice=null;c.excl={};c.ov={};const m=find(S.menu,c.menu);if(m&&(!c.title||c.title===c.name)){c.title=m.name}save();cartaEditor(c)};
   $('#c_th').onchange=e=>upd('theme',e.target.value);$('#c_ac').oninput=e=>upd('ac',e.target.value);

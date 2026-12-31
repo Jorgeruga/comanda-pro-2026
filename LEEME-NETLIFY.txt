@@ -94,3 +94,9 @@ GRUPO: varios locales con comparativa (ventas, food cost, €/hora, personal, ca
 - Escáner universal: un código desconocido puede vincularse a un producto o crear una bebida nueva.
 - APPCC > Temperaturas: "Escanear en vivo" ahora abre la cámara dentro del navegador y lee los números de la pantalla del termómetro (OCR con Tesseract, necesita internet la primera vez). Confirma siempre el valor antes de guardar.
 - _headers: se amplía la política de seguridad de appcc.html para poder cargar el lector de texto.
+
+v29 - TPV restaurante reorganizada
+- Solo dos pestañas: Carta y Menús. En Carta aparece un icono por cada carta (Restaurante, Infantil, Cafetería, Celíacos, Vegetariana...). Dentro: carpetas Primeros, Segundos, Postres..., Bodega (bebidas y cafés) y Pan, con foto del producto o un dibujo.
+- Las cartas no se mezclan: cada una muestra solo lo que lleva marcado. Al crear una carta (Menús y bodega > Cartas imprimibles) se elige para qué carta es o se crea un apartado nuevo.
+- Menús: cada menú indica si el pan y la bebida van incluidos en el precio o aparte. Si van aparte, al añadirlo la TPV ofrece añadir el pan o elegir la bebida.
+- Fondo naranja más intenso.
