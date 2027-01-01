@@ -100,3 +100,13 @@ v29 - TPV restaurante reorganizada
 - Las cartas no se mezclan: cada una muestra solo lo que lleva marcado. Al crear una carta (Menús y bodega > Cartas imprimibles) se elige para qué carta es o se crea un apartado nuevo.
 - Menús: cada menú indica si el pan y la bebida van incluidos en el precio o aparte. Si van aparte, al añadirlo la TPV ofrece añadir el pan o elegir la bebida.
 - Fondo naranja más intenso.
+
+v30 - Tarifas de proveedor
+- Proveedores y Almacén: botón «Cargar tarifa». Acepta Excel (.xlsx), Word (.docx), PDF, CSV, texto, XML de factura o una foto.
+- Cada producto se empareja con tus ingredientes por parecido. Si ya existe, eliges «Sustituir por el nuevo precio» o «Dejar como estaba». Avisa de repetidos en el archivo, de unidades distintas y de parecidos dudosos. Los no encontrados se pueden crear o ignorar. Nada cambia hasta pulsar «Aplicar».
+- El precio se guarda también en «Precios por proveedor» (comparador) y en el historial.
+- Los albaranes leídos desde archivo usan ahora el mismo emparejado por parecido.
+
+v31 - Plantilla semanal
+- Menús y bodega > Plantilla semanal: lunes a domingo, personas por día, desayuno/comida/cena como menú (primeros, segundos, postre, bebida) o buffet libre. Coste por persona y día, por servicio y de toda la estancia, en euros y en % sobre el precio. Hoja para cocina imprimible.
+- Cartas imprimibles: resumen de coste medio en % que se recalcula al cambiar cualquier línea.

@@ -1,0 +1,112 @@
+PUBLICAR EN NETLIFY (opcional, solo si quieres la base de datos en Netlify)
+
+1. Sube esta carpeta a un repositorio de GitHub y conéctalo a Netlify
+   (o usa Netlify CLI: "netlify deploy --prod"). Arrastrar la carpeta a
+   Netlify Drop NO publica la función de la base de datos.
+2. En Netlify > Site configuration > Environment variables crea:
+   DB_TOKEN  = una clave larga inventada por ti (mínimo 24 caracteres, letras y números)
+   ALLOWED_ORIGIN (opcional) = la dirección de tu web, p. ej. https://mi-hotel.netlify.app
+3. Vuelve a desplegar.
+4. En la app: Ajustes > Base de datos > Netlify, pon la dirección y la clave.
+5. Tras instalar dependencias ejecuta "npm audit" para comprobar que no hay avisos.
+
+Los archivos _headers y _redirects protegen la web (cabeceras de seguridad y
+ocultan archivos internos). Deben subirse junto al resto.
+
+RECETAS DESDE INTERNET (compartir desde el navegador)
+
+La función "receta" (netlify/functions/receta.mjs) lee las recetas de las webs.
+No necesita claves. Se instala igual que la de la base de datos: desplegando la
+carpeta con Git o con Netlify CLI (arrastrar la carpeta no publica funciones).
+Solo responde a tu propia web y limita las peticiones por persona.
+
+En el móvil Android:
+1. Instala la app (o vuelve a generar el APK en PWABuilder con el manifest nuevo).
+2. En cualquier página de recetas: Compartir > Cocina Hotel.
+3. La app lee la receta y te la enseña para revisar antes de guardar.
+También puedes pegar la dirección en Elaboraciones o Escandallos > Importar fichas.
+
+
+=== NOVEDADES v19 ===
+1) ESTILO naranja/café/crema, botones grandes, buscador general (tecla / o Ctrl+K).
+2) PESTAÑAS DE TRABAJO a pantalla completa (＋ Nueva, ▢ ver todas, ✕ o clic central o deslizar hacia arriba para cerrar).
+3) FOTOS: botón "Buscar en internet" al editar un ingrediente/elaboración y "Fotos automáticas" en las listas (Wikipedia/Wikimedia). La TPV muestra las fotos.
+4) APPCC: tu app "APPCC Cocina 4.9" va dentro (archivo appcc.html). Sus datos se guardan aparte.
+5) COMANDAS: botón "A pantalla de cocina" en la TPV y pestaña "Comandas" (Pendiente > En preparación > Listo > Servido). Funciona con la sincronización.
+6) APPS POR DEPARTAMENTO (instalables):
+     /index.html  = Administración (todo)
+     /cocina.html = Cocina (cocina, carta, almacén, albaranes, comandas, APPCC; sin costes ni totales)
+     /sala.html   = Sala/TPV (TPV, reservas, carta, comandas, APPCC; sin costes ni totales)
+   Abre cada dirección en el dispositivo del departamento y pulsa Instalar / Añadir a pantalla de inicio.
+   Todos usan el MISMO código de sincronización del hotel.
+   IMPORTANTE: cada app solo carga y guarda sus datos y oculta lo demás, pero NO es una barrera de seguridad
+   total: quien tenga el código de sincronización y sepa de informática podría leer todo. Para separarlo de
+   verdad hacen falta reglas de Firebase por departamento (pendiente de hacer).
+7) Se permite la cámara solo para la propia app (cabecera Permissions-Policy camera=(self)): la necesita el lector de códigos y el APPCC.
+
+=== NOVEDADES v20 (solo en la app de Administración) ===
+MARKETING: promociones (en la TPV se aplican solas o con el botón "Promoción" / código), clientes con consentimiento, campañas por WhatsApp o correo y resultados.
+GRUPO: varios locales con comparativa (ventas, food cost, €/hora, personal, calidad, APPCC), cocina central (pedidos y traspasos), compras conjuntas y precios.
+  - "Leer ventas de los locales": necesita el código de sincronización de cada local (botón 🔑). Esos códigos se guardan SOLO en el dispositivo, no se suben.
+  - Una copia de seguridad de "Comanda Hotel" se puede restaurar desde Ajustes: clientes, promociones y grupo se leen tal cual.
+
+== v21: CAJA (solo Administración) ==
+- Cierre de caja: arqueo (fondo + efectivo de ventas - gastos de caja = esperado, descuadre), desglose por forma de pago e IVA, ticket imprimible, historial con reimpresión y reapertura.
+- Gastos: por mes y categoría, con proveedor, forma de pago y marca "sale de caja".
+- No incluido: anulaciones de mesa (mesasAnuladas) de la copia antigua.
+
+== v22: ComandaPro ==
+- Nuevo nombre y logo (icon.svg e iconos PNG), cabecera y fondo naranja, portada del Inicio con fotos (carpeta img/).
+- Para ver el nombre nuevo en el móvil/PC hay que desinstalar la app antigua e instalarla otra vez.
+- Importar datos antiguos: en la app antigua, Datos > "Ver copia de seguridad" (copiar texto) o descargar el .json; en ComandaPro, Datos > "Importar copia".
+
+== v23: Cartas y menús imprimibles ==
+- Nuevo apartado "Menús y bodega > Cartas imprimibles": cada carta (platos o bebidas) y cada menú es un documento con su propio nombre; se puede crear, editar, duplicar, eliminar e imprimir.
+- La carta de platos no incluye bebidas; la carta de bebidas va aparte (vinos tintos, blancos, cavas...). El menú sí lleva sus bebidas.
+- "Una hoja por apartado": primeros, segundos, postres... y cada tipo de vino en su hoja.
+- Antes de imprimir se puede quitar/añadir líneas y cambiar nombre, precio y descripción solo en esa hoja.
+- Los platos cuyo nombre empieza por "Menú" no salen por defecto en la carta de platos (se pueden marcar).
+
+== v24: elegir platos y descargar en Word/Excel ==
+- Cartas de platos y de bebidas: ahora salen SOLO los platos marcados (botones "todos/ninguno" por apartado y buscador).
+- Botones "Word" (.doc) y "Excel" (.csv) en cada carta/menu para editarla fuera de la app.
+
+== v25: TPV por pestañas, modo cafetería e importar cartas ==
+- TPV: pestañas Carta, Menús, Panes y bollería, Bodega y Cafés. En cada escandallo hay un campo "Pestaña de la TPV" (Automática detecta pan, bollería y cafés por el nombre).
+- Iconos: "Ordenar" para arrastrarlos a tu gusto; pulsación larga (unos segundos) para quitar uno; "Restaurar" o editar el plato en Escandallos lo devuelve.
+- Modo cafetería: TPV sencilla, botones grandes, sin mesa y con cobro rápido Efectivo/Tarjeta.
+- Cartas y menús: botón "Importar" (Word .docx, Excel .xlsx, CSV, texto o pegado) que detecta apartados, platos y precios.
+
+== v26: Sala en la TPV y carpetas de cafetería ==
+- TPV > "Sala": elige comedor o terraza y ves su plano con las mesas por colores (verde libre, rojo ocupada, naranja reservada, azul cobrada hace poco). Al pulsar una mesa: lo pedido, total, si está pagada, abrir en la TPV, cobrar (efectivo o tarjeta), imprimir la cuenta, sentar una reserva o abrir cuenta nueva.
+- Los comedores y terrazas se crean en "⚙ Comedores y terrazas"; el plano se coloca en "✏ Editar plano" (antes Reservas > Plano de mesas).
+- Modo cafetería: pantalla principal con carpetas (Cafés, Infusiones, Cervezas, Refrescos, Aguas, Vinos, Cócteles, Chupitos, Licores, Snacks, Pinchos, Raciones, Platos combinados…). Los productos se colocan solos por nombre o tipo; se cambia con "Carpeta de la TPV" al editar el producto. "⚙ Carpetas" para renombrar, añadir, quitar y ordenar carpetas.
+
+== v27: escáner universal ==
+- Botón 📷 flotante en todas las pantallas. En la TPV, cada código leído añade el producto al ticket; en el resto, muestra la ficha con precio y stock y "Abrir ficha"; en Almacén, Bodega e Ingredientes abre el escáner de almacén (entradas, salidas, mermas).
+- Lee con la cámara (Chrome en Android), con un lector de mano USB/Bluetooth (en cualquier pantalla) o escribiendo/pegando el número y pulsando Intro.
+- Un código desconocido se puede vincular a un ingrediente o producto de bodega.
+
+== v28: lector de códigos propio, bodega, ingredientes y APPCC ==
+- Lector de códigos de barras propio (EAN-13, EAN-8, UPC-A): funciona aunque el móvil/navegador no tenga lector (p. ej. Oppo con Chrome sin servicios de códigos). No lee QR en ese caso.
+- Bodega > Escanear etiqueta > "Leer código de barras (cámara en directo)": lee el código, lo busca en Open Food Facts (base de datos pública, necesita internet) y rellena la ficha (nombre, bodega, formato, país, D.O., añada, tipo). Si no existe, ofrece buscarlo en Google o crear la ficha con el código guardado.
+- Fichas de ingrediente y de bebida: botón "Leer el código de barras del envase" y, en las ya guardadas, su código propio para almacén con botón "Imprimir etiqueta propia".
+- Escáner universal: un código desconocido puede vincularse a un producto o crear una bebida nueva.
+- APPCC > Temperaturas: "Escanear en vivo" ahora abre la cámara dentro del navegador y lee los números de la pantalla del termómetro (OCR con Tesseract, necesita internet la primera vez). Confirma siempre el valor antes de guardar.
+- _headers: se amplía la política de seguridad de appcc.html para poder cargar el lector de texto.
+
+v29 - TPV restaurante reorganizada
+- Solo dos pestañas: Carta y Menús. En Carta aparece un icono por cada carta (Restaurante, Infantil, Cafetería, Celíacos, Vegetariana...). Dentro: carpetas Primeros, Segundos, Postres..., Bodega (bebidas y cafés) y Pan, con foto del producto o un dibujo.
+- Las cartas no se mezclan: cada una muestra solo lo que lleva marcado. Al crear una carta (Menús y bodega > Cartas imprimibles) se elige para qué carta es o se crea un apartado nuevo.
+- Menús: cada menú indica si el pan y la bebida van incluidos en el precio o aparte. Si van aparte, al añadirlo la TPV ofrece añadir el pan o elegir la bebida.
+- Fondo naranja más intenso.
+
+v30 - Tarifas de proveedor
+- Proveedores y Almacén: botón «Cargar tarifa». Acepta Excel (.xlsx), Word (.docx), PDF, CSV, texto, XML de factura o una foto.
+- Cada producto se empareja con tus ingredientes por parecido. Si ya existe, eliges «Sustituir por el nuevo precio» o «Dejar como estaba». Avisa de repetidos en el archivo, de unidades distintas y de parecidos dudosos. Los no encontrados se pueden crear o ignorar. Nada cambia hasta pulsar «Aplicar».
+- El precio se guarda también en «Precios por proveedor» (comparador) y en el historial.
+- Los albaranes leídos desde archivo usan ahora el mismo emparejado por parecido.
+
+v31 - Plantilla semanal
+- Menús y bodega > Plantilla semanal: lunes a domingo, personas por día, desayuno/comida/cena como menú (primeros, segundos, postre, bebida) o buffet libre. Coste por persona y día, por servicio y de toda la estancia, en euros y en % sobre el precio. Hoja para cocina imprimible.
+- Cartas imprimibles: resumen de coste medio en % que se recalcula al cambiar cualquier línea.
