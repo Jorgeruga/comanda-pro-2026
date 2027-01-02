@@ -110,3 +110,18 @@ v30 - Tarifas de proveedor
 v31 - Plantilla semanal
 - Menús y bodega > Plantilla semanal: lunes a domingo, personas por día, desayuno/comida/cena como menú (primeros, segundos, postre, bebida) o buffet libre. Coste por persona y día, por servicio y de toda la estancia, en euros y en % sobre el precio. Hoja para cocina imprimible.
 - Cartas imprimibles: resumen de coste medio en % que se recalcula al cambiar cualquier línea.
+
+v32 - Almacen: nueva ubicacion "Vivero (marisco vivo)" y categoria "Marisco".
+
+v33 - Vivero: pestana en Almacen (entrada de piezas con peso individual, baja con motivo) y boton "Vivero" en la TPV (elige pieza, confirma peso, PVP por kg). Ingredientes: marca "pieza pesada" y PVP/kg.
+
+v34 - Piezas pesadas tambien para pescado (rodaballo, etc.) con resumen por producto. Escandallos: "Raciones disponibles" para el servicio; TPV: boton "Raciones", contador "quedan N" / AGOTADO, aviso y descuento al cobrar.
+
+v35 (novedades)
+ - Cartas imprimibles: cada linea tiene botones para subir, bajar o ponerla la primera (vale para la hoja impresa y para la TPV).
+ - Fotos de internet: solo se propone una foto si su titulo coincide con el nombre del plato; se puede buscar con otra palabra.
+ - APPCC: mismos colores que ComandaPro; usa la misma conexion y codigo que la sincronizacion principal; mira cada 45 s si otro dispositivo cambio algo.
+   En Firebase hace falta el nodo "appcc" en las reglas (ahora viene ya en las reglas que muestra Ajustes > Sincronizacion).
+ - Modulos por dispositivo: Ajustes > "Modulos de este dispositivo" (Hotel, Restaurante, Bar, Solo cocina, Solo almacen, Solo APPCC).
+ - Archivos nuevos: almacen.html + manifest-almacen.json (app instalable solo de almacen) y manifest-appcc.json (appcc.html instalable por si sola).
+   Sube tambien estos dos manifest y almacen.html.

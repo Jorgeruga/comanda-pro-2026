@@ -4,11 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>APPCC Cocina</title>
+<link rel="manifest" href="manifest-appcc.json">
+<meta name="theme-color" content="#3e2415">
+<link rel="icon" href="icon-192.png">
 <style>
-:root{--azul:#0b5cad;--azul2:#084a8a;--fondo:#f2f5f8;--carta:#fff;--texto:#17222b;--suave:#5c6b77;--ok:#177245;--okf:#e3f4ea;--mal:#b3261e;--malf:#fdecea;--aviso:#9a6a00;--avisof:#fff4d6;--borde:#d7e0e8}
+:root{--azul:#c2570c;--azul2:#9a4308;--fondo:#ffbf7a;--carta:#fffdf8;--texto:#2b1d14;--suave:#6b5546;--ok:#177245;--okf:#e3f4ea;--mal:#b3261e;--malf:#fdecea;--aviso:#9a6a00;--avisof:#fff4d6;--borde:#e3cfae}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto);font-size:17px}
-header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:10px 12px;position:sticky;top:0;z-index:30}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#ffb35c;background:linear-gradient(180deg,#ff8a1f 0,#ffa64d 280px,#ffbf7a 700px,#ffc98a 100%) fixed;color:var(--texto);font-size:17px}
+header{background:linear-gradient(135deg,#3e2415,#7a3f14 55%,#c2570c);color:#fff;padding:10px 12px;position:sticky;top:0;z-index:30}
 .cabecera-fila{display:flex;align-items:center;gap:10px}
 .cabecera-titulo{flex:1;min-width:0}
 header h1{margin:0;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -30,19 +33,19 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 input,select,textarea{width:100%;padding:13px;border:1.5px solid var(--borde);border-radius:10px;font-size:17px;background:#fff;color:var(--texto)}
 textarea{min-height:70px}
 .fila{display:flex;gap:10px}.fila>*{flex:1}
-button{border:0;border-radius:12px;padding:15px 16px;font-size:17px;font-weight:700;cursor:pointer;background:#e8eef4;color:var(--texto)}
+button{border:0;border-radius:12px;padding:15px 16px;font-size:17px;font-weight:700;cursor:pointer;background:#f4e6d0;color:var(--texto)}
 button.principal{background:var(--azul);color:#fff;width:100%;margin-top:18px}
-button.secundario{background:#e8eef4}
+button.secundario{background:#f4e6d0}
 button.peligro{background:var(--malf);color:var(--mal)}
 button.pequeno{padding:9px 12px;font-size:15px;border-radius:9px}
 .ayuda{color:var(--suave);font-size:14px;margin-top:6px}
 .estado{border-radius:12px;padding:13px 15px;font-weight:700;margin-top:14px;display:none}
 .estado.ok{display:block;background:var(--okf);color:var(--ok)}
 .estado.mal{display:block;background:var(--malf);color:var(--mal)}
-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borde);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border-radius:0;padding:10px 1px 12px;font-size:13px;font-weight:600;color:var(--suave)}
-nav button.activo{background:#e8f1fa;box-shadow:inset 0 3px 0 var(--azul)}
-nav button.activo{color:var(--azul)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#2b1509;border-top:1px solid #6b3d1f;display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border-radius:0;padding:10px 1px 12px;font-size:13px;font-weight:600;color:#f3d9b8}
+nav button.activo{background:#4a2a17;box-shadow:inset 0 3px 0 #ff9a2e}
+nav button.activo{color:#ffb35c}
 nav .ico{display:block;font-size:21px;line-height:1.2}
 .pendiente{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--borde)}
 .pendiente:last-child{border-bottom:0}
@@ -50,8 +53,8 @@ nav .ico{display:block;font-size:21px;line-height:1.2}
 .chip.ok{background:var(--okf);color:var(--ok)}.chip.mal{background:var(--malf);color:var(--mal)}.chip.aviso{background:var(--avisof);color:var(--aviso)}
 .registro{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--borde)}
 .registro:last-child{border-bottom:0}
-.registro img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:#e8eef4}
-.registro .sinfoto{width:64px;height:64px;border-radius:10px;flex:none;background:#e8eef4;display:flex;align-items:center;justify-content:center;font-size:26px}
+.registro img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:#f4e6d0}
+.registro .sinfoto{width:64px;height:64px;border-radius:10px;flex:none;background:#f4e6d0;display:flex;align-items:center;justify-content:center;font-size:26px}
 .temp{font-size:21px;font-weight:800}
 .meta{color:var(--suave);font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -69,7 +72,7 @@ ul{padding-left:20px}li{margin:5px 0}
 #imprimirHoja{display:none}
 .lectura{background:var(--avisof);border-radius:12px;padding:13px 15px;margin-top:12px;display:none}
 .lectura.visible{display:block}
-#analogicoPanel{display:none;background:#eef4fa;border-radius:12px;padding:13px 15px;margin-top:12px}
+#analogicoPanel{display:none;background:#fff0dc;border-radius:12px;padding:13px 15px;margin-top:12px}
 #analogicoPanel.visible{display:block}
 #fotoPrevia.zoom{transform:scale(2.2);transform-origin:center}
 input[type=range]{padding:0}
@@ -133,7 +136,7 @@ td img.mini{width:44px;height:44px;object-fit:cover;border-radius:7px}
   <div class="cabecera-fila">
     <button type="button" id="btnAtras" class="btn-cabecera" onclick="volverAtras()" aria-label="Volver atrás">← Atrás</button>
     <div class="cabecera-titulo">
-      <h1>✅ APPCC Cocina</h1>
+      <h1 style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" style="width:30px;height:30px;border-radius:8px;box-shadow:0 2px 6px #0004">APPCC <span style="background:#fff;color:#2b1d14;border-radius:8px;padding:0 7px;font-size:15px">Cocina</span></h1>
       <p id="cabeceraSeccion">Hoy · pendientes del día</p>
     </div>
     <button type="button" id="btnInicio" class="btn-cabecera" onclick="irInicio()" aria-label="Ir a Inicio">🏠 Inicio</button>
@@ -521,7 +524,7 @@ td img.mini{width:44px;height:44px;object-fit:cover;border-radius:7px}
     <input id="syncDispositivo" type="text" placeholder="Ej.: Móvil de Jorge, Tablet de cocina…">
     <button class="principal" onclick="guardarAjustesSync(true)">Guardar y sincronizar ahora</button>
     <button class="secundario" style="width:100%;margin-top:10px" onclick="sincronizarAhora(true)">🔄 Sincronizar ahora</button>
-    <div id="syncEstado" class="estado" style="display:block;background:#eef4fa;color:var(--texto)"></div>
+    <div id="syncEstado" class="estado" style="display:block;background:#fff0dc;color:var(--texto)"></div>
     <div class="ayuda">Se sincroniza solo al abrir la app y al guardar cambios si hay conexión. Sin red, queda pendiente y reintenta al volver la conexión. Fotos: hasta 2 MB cada una; archivos de albarán (PDF, Excel, Word, CSV, ODS, ODT): hasta 4 MB. Si un archivo es mayor, el registro se sincroniza sin el archivo y la app lo avisa.</div>
   </div>
   <div class="tarjeta">
@@ -4060,13 +4063,24 @@ let syncCfg=cargarSyncCfg();
 let sincronizandoSync=false, syncTimer=null, suprimiendoSellosSync=false;
 let ultimoSnapshotSync=null;
 
+/* Si ComandaPro (la app principal, mismo sitio web) ya tiene la sincronización conectada, se usa
+   la misma dirección y el mismo código: no hay que configurarlo dos veces. */
+function syncPrincipal(){
+  try{const c=JSON.parse(localStorage.getItem("cocinaHotel_sync"));
+    if(c&&c.on&&c.url&&String(c.code||"").trim().length>=16&&!/[. $#\[\]\/]/.test(String(c.code).trim()))
+      return {url:String(c.url).trim().replace(/\/+$/,""),codigo:String(c.code).trim()};}catch(e){}
+  return null;
+}
 function cargarSyncCfg(){
   let c={};
   try{ c=JSON.parse(localStorage.getItem(SYNC_CLAVE))||{}; }catch(e){}
-  return {activada:!!c.activada,url:c.url||SYNC_URL_DEFECTO,codigo:c.codigo||"",
+  const r={activada:!!c.activada,url:c.url||SYNC_URL_DEFECTO,codigo:c.codigo||"",
     dispositivoId:c.dispositivoId||id(),dispositivoNombre:c.dispositivoNombre||"",
     ultimaSync:c.ultimaSync||"",pendiente:!!c.pendiente,ultimoError:c.ultimoError||"",
-    ultimoResumen:c.ultimoResumen||""};
+    ultimoResumen:c.ultimoResumen||"",ultimoRemoto:c.ultimoRemoto||"",compartida:false};
+  const m=syncPrincipal();
+  if(m){ if(r.codigo!==m.codigo) r.ultimoRemoto=""; r.url=m.url; r.codigo=m.codigo; r.activada=true; r.compartida=true; }
+  return r;
 }
 function guardarSyncCfg(){ try{ localStorage.setItem(SYNC_CLAVE,JSON.stringify(syncCfg)); }catch(e){} }
 function coleccionesSync(d){
@@ -4286,15 +4300,19 @@ async function sincronizarAhora(manual){
       stats=fusion.stats;
       aplicarColeccionesSync(fusion.colecciones);
       suprimiendoSellosSync=true; guardar(); suprimiendoSellosSync=false;
+      const haySubida=manual||syncCfg.pendiente||!remoto||stats.nuevosLocales>0;
+      if(!haySubida){ syncCfg.ultimoRemoto=(remoto&&remoto.actualizado)||""; hecho=true; break; }
       const cabeceras={"Content-Type":"application/json"};
       if(etag) cabeceras["if-match"]=etag;
+      const marca=new Date().toISOString();
       const subida=await syncFetch(syncBase()+"/datos.json",
         {method:"PUT",headers:cabeceras,
-         body:JSON.stringify({v:1,actualizado:new Date().toISOString(),
+         body:JSON.stringify({v:1,actualizado:marca,
            dispositivo:syncCfg.dispositivoNombre||syncCfg.dispositivoId,
            colecciones:coleccionesARemoto(fusion.colecciones)})});
       if(subida.status===412) continue; // otro dispositivo escribió a la vez: refusionar
       if(!subida.ok) throw new Error(errorSyncHttp(subida.status));
+      syncCfg.ultimoRemoto=marca;
       hecho=true;
     }
     if(!hecho) throw new Error("Otro dispositivo está sincronizando a la vez; inténtalo de nuevo en unos segundos.");
@@ -4331,7 +4349,7 @@ function pintarEstadoSync(){
   else texto="🔄 Sincronización activada, aún sin sincronizar";
   if(chip) chip.textContent=texto;
   const caja=document.getElementById("syncEstado");
-  if(caja) caja.innerHTML="<strong>"+esc(texto)+"</strong>"+
+  if(caja) caja.innerHTML="<strong>"+esc(texto)+"</strong>"+(syncCfg.compartida?'<div class="meta" style="margin-top:6px">🔗 Usa la misma conexión y el mismo código que ComandaPro (Ajustes → Sincronización). Se cambia allí.</div>':"")+
     (syncCfg.ultimoResumen?'<div class="meta" style="margin-top:6px">'+esc(syncCfg.ultimoResumen)+"</div>":"");
 }
 function pintarAjustesSync(){
@@ -4340,6 +4358,7 @@ function pintarAjustesSync(){
   document.getElementById("syncUrl").value=syncCfg.url||SYNC_URL_DEFECTO;
   document.getElementById("syncCodigo").value=syncCfg.codigo||"";
   document.getElementById("syncDispositivo").value=syncCfg.dispositivoNombre||"";
+  for(const x of ["syncActivada","syncUrl","syncCodigo"]) document.getElementById(x).disabled=!!syncCfg.compartida;
   pintarEstadoSync();
 }
 function guardarAjustesSync(sincronizar){
@@ -4383,6 +4402,21 @@ function copiarReglasSync(){
     "📋 Regla copiada. Pégala en Firebase → Realtime Database → Reglas, junto a los nodos que ya tienes, y pulsa Publicar.");
 }
 window.addEventListener("online",()=>{ if(syncCfg.activada&&syncCfg.pendiente) programarSync(); });
+/* Cada 45 s (y al volver a la pantalla) mira si otro dispositivo ha cambiado algo: una consulta diminuta;
+   solo si hay novedades se sincroniza de verdad. */
+async function sondearNube(){
+  if(!syncCfg.activada||sincronizandoSync||document.visibilityState==="hidden"||!navigator.onLine) return;
+  if(formularioSucio||fotoSinGuardar) return;
+  if(syncCfg.pendiente||syncCfg.ultimoError){ sincronizarAhora(false); return; }
+  try{
+    const r=await syncFetch(syncBase()+"/datos/actualizado.json");
+    if(!r.ok){ sincronizarAhora(false); return; }
+    const v=await r.json();
+    if((v||"")!==(syncCfg.ultimoRemoto||"")) sincronizarAhora(false);
+  }catch(e){}
+}
+setInterval(sondearNube,45000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") setTimeout(sondearNube,600); });
 
 
 /* Arranque */
@@ -4512,5 +4546,7 @@ if(syncCfg.activada) setTimeout(()=>sincronizarAhora(false),800);
   };
 })();
 </script>
+
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
