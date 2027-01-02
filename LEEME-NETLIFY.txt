@@ -125,3 +125,11 @@ v35 (novedades)
  - Modulos por dispositivo: Ajustes > "Modulos de este dispositivo" (Hotel, Restaurante, Bar, Solo cocina, Solo almacen, Solo APPCC).
  - Archivos nuevos: almacen.html + manifest-almacen.json (app instalable solo de almacen) y manifest-appcc.json (appcc.html instalable por si sola).
    Sube tambien estos dos manifest y almacen.html.
+
+v36 (novedades)
+ - TPV: boton "Importe libre" (calculadora) para cobrar un importe a mano con concepto e IVA.
+ - Ajustes > Sincronizacion: "Añadir otro dispositivo de este local" (QR y enlace) y "Unirme a un local".
+ - El APPCC tambien se une con el enlace/QR.
+
+v37 (novedades)
+ - APPCC con la interfaz de ComandaPro: cabecera con logo, barra oscura con Atras/Inicio, pestañas arriba (Hoy, Controles, Informes, Ajustes, Manual), tarjetas y botones iguales.

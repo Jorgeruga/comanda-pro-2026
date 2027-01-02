@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>APPCC Cocina</title>
+<script>try{if(window.top!==window)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
 <link rel="manifest" href="manifest-appcc.json">
 <meta name="theme-color" content="#3e2415">
 <link rel="icon" href="icon-192.png">
@@ -129,20 +130,66 @@ td img.mini{width:44px;height:44px;object-fit:cover;border-radius:7px}
   #imprimirHoja td img.mini{width:36px;height:36px;object-fit:cover}
   #imprimirHoja tr{page-break-inside:avoid}
 }
+
+/* ===== Aspecto ComandaPro (v37) ===== */
+:root{--cafe:#4a2a17;--nar:#c2570c;--nar2:#9a4308;--cre2:#fff3e0}
+body{font-size:16px}
+header{position:static;background:linear-gradient(120deg,#c2410c,#ea7a14 55%,#ffa03c);color:#fff;box-shadow:0 3px 12px #7c2d1255;padding:10px 16px}
+header h1.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:.2px;overflow:visible}
+header .lg{width:36px;height:36px;border-radius:10px;box-shadow:0 2px 6px #0004}
+header .wm b{color:#3e2415;background:#fff3dc;border-radius:8px;padding:0 7px;margin-left:3px}
+header .tg{font-weight:500;font-size:12px;opacity:.92;margin-left:4px;color:#fff}
+@media(max-width:560px){header .tg{display:none}}
+#wsbar{position:sticky;top:0;z-index:30;height:50px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#2a150a;overflow:hidden}
+#wsbar .wsb{flex:0 0 auto;min-height:36px;padding:0 12px;margin:0;background:#ff9a3c;color:#2a150a;border:0;border-radius:10px;font-weight:700;font-size:15px}
+#wsbar .wsb:hover{background:#ffb066}#wsbar .wsb:disabled{opacity:.35}
+#wsbar .wsl{color:#f6e6cc;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:6px;min-width:0;flex:0 1 auto}
+#wsbar .sp{flex:1}
+#wsbar .chipsync{flex:0 1 auto;min-width:0;max-width:52%;background:#4a2a17;color:#f6e6cc;border-radius:999px;padding:5px 12px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wsbar .chipsync:empty{display:none}
+@media(max-width:560px){#wsbar .wsl{display:none}}
+nav{position:sticky;top:50px;bottom:auto;left:auto;right:auto;z-index:29;display:flex;overflow-x:auto;background:#4a2410;border-top:0;padding:0;box-shadow:0 2px 8px #0003}
+nav button{flex:1 0 auto;background:none;border-radius:0;padding:14px 16px;font-size:15px;font-weight:600;color:#f1dcc0;border-bottom:3px solid transparent;min-height:0;white-space:nowrap}
+nav button .ico{display:inline;font-size:16px;margin-right:6px}
+nav button.activo{color:#fff;background:#ff9a3c26;border-bottom-color:#ff9a3c;box-shadow:none}
+main{padding:14px 14px 40px;max-width:900px}
+h2,h3,h4{color:var(--cafe)}
+.tarjeta{background:var(--cre2);border:1px solid #f0e2c8;border-radius:16px;box-shadow:0 2px 10px #4a2a1721}
+button{border-radius:10px;font-weight:600;background:#f0dfc4;color:#3a2415}
+button:hover{background:#e8d2ae}
+button.principal{background:var(--nar);color:#fff}button.principal:hover{background:var(--nar2)}
+button.secundario{background:#f0dfc4}
+button.hecha{background:var(--ok);color:#fff}button.hecha:hover{background:#12603a}
+button.peligro{background:var(--malf);color:var(--mal)}
+.modulos button.activo{background:var(--nar);color:#fff}
+input,select,textarea{background:#fffdf8;border:1px solid #d9c3a3;border-radius:10px}
+input:focus,select:focus,textarea:focus{outline:2px solid #e07a1f;outline-offset:1px}
+details{background:#fffdf8;border-color:#ecdcc0;border-radius:14px}
+th{background:#f5e6cc;color:var(--cafe)}th,td{border-color:#ecdcc0}
+.pendiente,.registro{border-color:#ecdcc0}
+#avisoGuardado,#barraDeshacer{bottom:16px}
+html.emb header{display:none}
+@media print{#wsbar{display:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div class="cabecera-fila">
-    <button type="button" id="btnAtras" class="btn-cabecera" onclick="volverAtras()" aria-label="Volver atrás">← Atrás</button>
-    <div class="cabecera-titulo">
-      <h1 style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" style="width:30px;height:30px;border-radius:8px;box-shadow:0 2px 6px #0004">APPCC <span style="background:#fff;color:#2b1d14;border-radius:8px;padding:0 7px;font-size:15px">Cocina</span></h1>
-      <p id="cabeceraSeccion">Hoy · pendientes del día</p>
-    </div>
-    <button type="button" id="btnInicio" class="btn-cabecera" onclick="irInicio()" aria-label="Ir a Inicio">🏠 Inicio</button>
-  </div>
-  <div id="syncChip" class="meta" style="color:#fff;opacity:.95"></div>
+  <h1 class="brand"><img class="lg" src="icon-192.png" alt=""><span class="wm">Comanda<b>Pro</b></span><span class="tg">APPCC · Cocina</span></h1>
 </header>
+<div id="wsbar">
+  <button type="button" id="btnAtras" class="wsb btn-cabecera" onclick="volverAtras()" aria-label="Volver atrás">← Atrás</button>
+  <button type="button" id="btnInicio" class="wsb btn-cabecera" onclick="irInicio()" aria-label="Ir a Inicio">🏠 Inicio</button>
+  <span id="cabeceraSeccion" class="wsl">Hoy · pendientes del día</span>
+  <span class="sp"></span>
+  <span id="syncChip" class="chipsync"></span>
+</div>
+<nav>
+  <button data-p="hoy" class="activo" onclick="ir('hoy')"><span class="ico">🏠</span>Hoy</button>
+  <button data-p="controles" onclick="ir('controles')"><span class="ico">✅</span>Controles</button>
+  <button data-p="informes" onclick="ir('informes')"><span class="ico">📊</span>Informes</button>
+  <button data-p="ajustes" onclick="ir('ajustes')"><span class="ico">⚙️</span>Ajustes</button>
+  <button data-p="manual" onclick="ir('manual')"><span class="ico">📖</span>Manual</button>
+</nav>
 <main>
 
 <!-- HOY -->
@@ -523,6 +570,7 @@ td img.mini{width:44px;height:44px;object-fit:cover;border-radius:7px}
     <label for="syncDispositivo">Nombre de este dispositivo</label>
     <input id="syncDispositivo" type="text" placeholder="Ej.: Móvil de Jorge, Tablet de cocina…">
     <button class="principal" onclick="guardarAjustesSync(true)">Guardar y sincronizar ahora</button>
+    <button class="secundario" type="button" onclick="unirseConEnlace()">🔗 Unirme con un enlace del local</button>
     <button class="secundario" style="width:100%;margin-top:10px" onclick="sincronizarAhora(true)">🔄 Sincronizar ahora</button>
     <div id="syncEstado" class="estado" style="display:block;background:#fff0dc;color:var(--texto)"></div>
     <div class="ayuda">Se sincroniza solo al abrir la app y al guardar cambios si hay conexión. Sin red, queda pendiente y reintenta al volver la conexión. Fotos: hasta 2 MB cada una; archivos de albarán (PDF, Excel, Word, CSV, ODS, ODT): hasta 4 MB. Si un archivo es mayor, el registro se sincroniza sin el archivo y la app lo avisa.</div>
@@ -755,13 +803,7 @@ td img.mini{width:44px;height:44px;object-fit:cover;border-radius:7px}
 <div id="barraDeshacer"><span id="barraDeshacerTexto"></span><button onclick="deshacerUltimaAccion()">Deshacer</button></div>
 <div id="avisoGuardado"><span id="avisoGuardadoTexto"></span><button type="button" id="avisoGuardadoInforme">📊 Ver en Informes</button><button type="button" class="cerrar" onclick="ocultarAvisoGuardado()" aria-label="Cerrar aviso">✕</button></div>
 
-<nav>
-  <button data-p="hoy" class="activo" onclick="ir('hoy')"><span class="ico">🏠</span>Hoy</button>
-  <button data-p="controles" onclick="ir('controles')"><span class="ico">✅</span>Controles</button>
-  <button data-p="informes" onclick="ir('informes')"><span class="ico">📊</span>Informes</button>
-  <button data-p="ajustes" onclick="ir('ajustes')"><span class="ico">⚙️</span>Ajustes</button>
-  <button data-p="manual" onclick="ir('manual')"><span class="ico">📖</span>Manual</button>
-</nav>
+
 
 <div id="imprimirHoja"></div>
 <script>
@@ -4418,6 +4460,26 @@ async function sondearNube(){
 setInterval(sondearNube,45000);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") setTimeout(sondearNube,600); });
 
+
+/* Unirse a un local con el enlace/QR que muestra ComandaPro (Ajustes → Sincronización) */
+function parseUnir(str){
+  try{const i=String(str||"").indexOf("#unir="); if(i<0) return null;
+    let b=String(str).slice(i+6).trim().replace(/[^A-Za-z0-9_-].*$/,"").replace(/-/g,"+").replace(/_/g,"/"); while(b.length%4) b+="=";
+    const o=JSON.parse(decodeURIComponent(escape(atob(b))));
+    if(!o||!/^https:\/\//.test(String(o.u||""))||String(o.c||"").length<16||/[.$#\[\]\/\s]/.test(o.c)) return null;
+    return {u:String(o.u).replace(/\/+$/,""),c:String(o.c),n:String(o.n||"").slice(0,60)};}catch(e){ return null; }
+}
+function aplicarUnir(q){
+  if(!confirm("¿Unir este dispositivo al local"+(q.n?" «"+q.n+"»":"")+"? Verá y podrá cambiar los datos compartidos.")) return;
+  try{ localStorage.setItem("cocinaHotel_sync",JSON.stringify({url:q.u,code:q.c,on:true})); }catch(e){}
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  location.reload();
+}
+function unirseConEnlace(){
+  const t=prompt("Pega aquí el enlace de unión del local:"); if(!t) return;
+  const q=parseUnir(t); if(!q){ alert("Ese enlace no es válido."); return; } aplicarUnir(q);
+}
+if(/#unir=/.test(location.hash)){ const q=parseUnir(location.hash); if(q) setTimeout(()=>aplicarUnir(q),500); else { try{history.replaceState(null,"",location.pathname+location.search);}catch(e){} } }
 
 /* Arranque */
 document.getElementById("rEquipo").addEventListener("change",actualizarLimiteRegistro);

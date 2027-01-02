@@ -2415,6 +2415,7 @@ const PAGOS=['Efectivo','Tarjeta','Cargo a habitación','Otro'];
 function tkInfo0(l){
   if(l.t==='menu'){const m=find(S.menu,l.id);return m?{name:m.name,price:num(m.price),cost:menuCost(m),iva:mIva(m)}:null}
   if(l.t==='esc'){const e=find(S.esc,l.id);return e?{name:e.name,price:num(e.pvp),cost:escPortion(e),iva:num(e.iva)}:null}
+  if(l.t==='free')return {name:l.nm||'Varios',price:num(l.fp),cost:0,iva:num(l.fv)};
   if(l.t==='viv'){const p=find(S.viv,l.id);if(!p)return null;const w=num(l.w)>0?num(l.w):p.w;return {name:p.nm+' · '+wTxt(w)+' kg',price:vivPrice(p,w),cost:p.cost,iva:10}}
   const b=find(S.bod,l.id);if(!b)return null;
   const u=bodUnit(b);
@@ -2460,7 +2461,7 @@ function tkPay(){
   modal(`<h2>${total>0?'Cobrado '+eur(total):'🎁 Invitación registrada'}</h2><p>Ticket nº ${n}</p><div class="row end"><button class="sec" data-act="cancel">Cerrar</button><button data-act="pr">🖨 Imprimir ticket</button></div>`);
   $('#box').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.act==='pr')printTicketSold(sold);else closeModal()};
 }
-function tkLoad(m){tk.cur=m.id;tk.sala=m.sala||'';tk.mesaN=m.mesaN||'';tk.mesa=(m.sala&&m.mesaN)||m.mesa==='Sin nombre'?'':m.mesa;tk.pax=m.pax||'';tk.waiter=m.waiter||'';tk.nota=m.nota||'';tk.pago=m.pago||'Efectivo';tk.lines=(m.lines||[]).map(l=>({t:l.t,id:l.id,ser:l.ser||'',qty:l.qty,note:l.note||'',sent:l.sent||0,inv:!!l.inv,pr:l.pr||'',nopr:!!l.nopr,w:l.w||''}));tk.invMotivo=m.invMotivo||'';drawTk()}
+function tkLoad(m){tk.cur=m.id;tk.sala=m.sala||'';tk.mesaN=m.mesaN||'';tk.mesa=(m.sala&&m.mesaN)||m.mesa==='Sin nombre'?'':m.mesa;tk.pax=m.pax||'';tk.waiter=m.waiter||'';tk.nota=m.nota||'';tk.pago=m.pago||'Efectivo';tk.lines=(m.lines||[]).map(l=>({t:l.t,id:l.id,ser:l.ser||'',qty:l.qty,note:l.note||'',sent:l.sent||0,inv:!!l.inv,pr:l.pr||'',nopr:!!l.nopr,w:l.w||'',nm:l.nm||'',fp:l.fp||'',fv:l.fv||''}));tk.invMotivo=m.invMotivo||'';drawTk()}
 function tkSave(){
   tk.lines=tk.lines.filter(l=>tkInfo(l));
   if(!tk.lines.length){toast('El ticket está vacío');return}
@@ -2533,7 +2534,7 @@ function tpvBarHtml(){
   const L=tpvLay(tpvCat),inC=!tpvCafe()&&tpvCat==='carta',n=inC?0:tpvItems(tpvCat).filter(x=>L.h.includes(x.key)).length;
   const cafe=tpvCafe(),f=cafe&&tpvCat?foldById(tpvCat)||(tpvCat==='menus'?{ico:'🍱',name:'Menús'}:null):null;
   const head=cafe?(f?`<button class="sec" data-tc="">← Carpetas</button><b class="fhead">${esc_(f.ico)} ${esc_(f.name)}</b>`:'<b class="fhead">📁 Carpetas</b>'):tpvTabs().map(c=>`<button class="${tpvCat===c[0]?'':'sec'}" data-tc="${c[0]}">${c[1]}</button>`).join('');
-  return `<div class="chips">${head}</div><input id="tq" placeholder="Buscar…" value="${esc_(tpvQ)}"><div class="row" style="margin:0;flex-wrap:wrap;gap:6px">${(!cafe&&!inC)||f?`<button class="${tpvEdit?'':'sec'}" id="ted" title="Ordenar los iconos">${tpvEdit?'✔ Listo':'✋ Ordenar'}</button>`:''}${n?`<button class="sec" id="trs">↺ Restaurar (${n})</button>`:''}<button class="sec" id="tdsp" title="Raciones disponibles en este servicio">📋 Raciones</button>${vivLive().length||(S.ing||[]).some(i=>i.viv==='1')?'<button class="sec" id="tvv">🐟 Piezas y vivero</button>':''}${cafe?'<button class="sec" id="tfold" title="Crear, renombrar u ordenar carpetas">⚙ Carpetas</button>':''}<button class="${tpvCafe()?'':'sec'}" id="tcm" title="TPV sencilla para cafetería, con carpetas">☕ Modo cafetería</button></div>`;
+  return `<div class="chips">${head}</div><input id="tq" placeholder="Buscar…" value="${esc_(tpvQ)}"><div class="row" style="margin:0;flex-wrap:wrap;gap:6px">${(!cafe&&!inC)||f?`<button class="${tpvEdit?'':'sec'}" id="ted" title="Ordenar los iconos">${tpvEdit?'✔ Listo':'✋ Ordenar'}</button>`:''}${n?`<button class="sec" id="trs">↺ Restaurar (${n})</button>`:''}<button class="sec" id="tfree" title="Cobrar un importe a mano">🧮 Importe libre</button><button class="sec" id="tdsp" title="Raciones disponibles en este servicio">📋 Raciones</button>${vivLive().length||(S.ing||[]).some(i=>i.viv==='1')?'<button class="sec" id="tvv">🐟 Piezas y vivero</button>':''}${cafe?'<button class="sec" id="tfold" title="Crear, renombrar u ordenar carpetas">⚙ Carpetas</button>':''}<button class="${tpvCafe()?'':'sec'}" id="tcm" title="TPV sencilla para cafetería, con carpetas">☕ Modo cafetería</button></div>`;
 }
 /* arrastrar para ordenar (ratón y táctil) y pulsación larga para quitar */
 function tpvGestures(root,redraw){
@@ -2605,6 +2606,7 @@ function tpvCaja(){
     else if(b.id==='trs'){const L=tpvLay(tpvCat);tpvLaySet(tpvCat,L.o,[]);tpvCaja()}
     else if(b.id==='tvv')vivTpvDlg();
     else if(b.id==='tdsp')dispDlg();
+    else if(b.id==='tfree')freeDlg();
     else if(b.id==='tcm'){S.cfg=S.cfg||{};S.cfg.tpvModo=tpvCafe()?'':'cafe';save();tpvCat=tpvCafe()?'':'carta';tpvQ='';tpvEdit=false;tpvCaja()}
     else if(b.id==='tfold')foldDlg();
     else if(b.id==='tcash'){tk.pago='Efectivo';tkPay()}
@@ -3874,6 +3876,12 @@ function vSyncCard(){
   <li>En la pestaña «Datos» copia la dirección que empieza por https:// y pégala arriba.</li>
   <li>Pulsa «Generar código» y «Conectar». En los demás dispositivos escribe la misma dirección y el mismo código.</li></ol>
   <p><small>Quien conozca el código puede ver y modificar los datos del hotel: no lo compartas fuera del equipo. Si dos personas editan el mismo registro a la vez, se queda el último guardado.</small></p></details></div>`:''}
+  ${(DB.type==='firebase'||KIOSK)?`${SY.on?`<div class="card"><h3 style="margin-top:0">📲 Añadir otro dispositivo de este local</h3><p class="muted" style="font-size:13px;margin-top:0">Muestra un QR; el otro móvil o tablet lo escanea con la cámara, se abre la app y queda conectado con el mismo código. Tú eliges qué módulos verá.</p>
+  <label class="fl"><span>¿Qué verá ese dispositivo?</span><select id="qj_m">${Object.entries(MOD_NAMES).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
+  <div class="row" style="flex-wrap:wrap"><button id="qj_go">📷 Mostrar QR</button><button class="sec" id="qj_cp">Copiar enlace</button></div>
+  <p class="muted" style="font-size:12px;margin:6px 0 0">Quien tenga el QR o el enlace puede ver y cambiar los datos del local. Enséñalo solo a tu equipo. No se guarda en ningún sitio.</p></div>`:''}
+  <div class="card"><h3 style="margin-top:0">🔗 Unirme a un local</h3><p class="muted" style="font-size:13px;margin-top:0">Si te han pasado un enlace de unión (por WhatsApp, por ejemplo), pégalo aquí. Si has escaneado el QR con la cámara, no hace falta.</p>
+  <div class="row" style="flex-wrap:wrap"><input id="qj_in" placeholder="Pega aquí el enlace" style="flex:1 1 220px"><button id="qj_join">Unirme</button></div></div>`:''}
   <div class="card"><h3 style="margin-top:0">Limpiar ventas y movimientos antiguos</h3><p><small>Exporta antes los informes del TPV. Al borrar, desaparecen de todos los dispositivos conectados.</small></p><div class="row" style="flex-wrap:wrap;margin-top:0"><input type="date" id="cl_d" style="max-width:180px"><button class="danger" id="cl_go">Borrar anteriores a esta fecha</button></div></div>`);
   setSt(syState);
   $('#hn').onchange=e=>{S.cfg=S.cfg||{};S.cfg.hotel=e.target.value.trim();save();toast('Guardado')};
@@ -3885,6 +3893,8 @@ function vSyncCard(){
     syStart(u,c);toast('Conectando…');
   };
   if($('#sy_off'))$('#sy_off').onclick=()=>{syDisconnect();vData()}}
+  if($('#qj_go')){$('#qj_go').onclick=()=>joinShow($('#qj_m').value);$('#qj_cp').onclick=async()=>{const l=joinLink($('#qj_m').value);try{await navigator.clipboard.writeText(l);toast('Enlace copiado')}catch(e){prompt('Copia este enlace:',l)}}}
+  if($('#qj_join'))$('#qj_join').onclick=()=>{const q=joinParse($('#qj_in').value);if(!q){toast('Ese enlace no es válido');return}joinApply(q)};
   $('#cl_go').onclick=async()=>{
     const d=$('#cl_d').value;if(!d){toast('Elige una fecha');return}
     if(!(await ask('Se borrarán ventas y movimientos de almacén anteriores al '+d+'. ¿Continuar?')))return;
@@ -5713,7 +5723,7 @@ function comandaItems(){
       });
       if(!(m&&m.lines&&m.lines.length))out.push({name:x.name,qty:q,grp:'Otros',note:l.note||''});
     }else if(l.t==='esc'){const e=find(S.esc,l.id);out.push({name:x.name,qty:q,grp:e?grupoOf(e):'Otros',punto:needsPunto(e),note:l.note||''})}
-    else out.push({name:x.name,qty:q,grp:'Bebidas',note:l.note||''});
+    else if(l.t!=='free')out.push({name:x.name,qty:q,grp:'Bebidas',note:l.note||''});
   });
   return out;
 }
@@ -5741,9 +5751,29 @@ function comandaHtml(c,puesto,items){
   ${tk.nota?`<div style="border:2px solid #000;padding:4px;margin:6px 0;font-size:14px"><b>⚠ ALERGIAS / NOTAS:</b><br>${esc_(tk.nota).replace(/\n/g,'<br>')}</div>`:''}
   <hr style="border:0;border-top:1px dashed #000">${items.map(i=>`<div style="font-size:16px;margin:5px 0"><b>${i.qty} ×</b> ${esc_(i.name)}${i.menu?` <small>(menú)</small>`:''}${i.note?`<div style="font-size:14px;font-weight:bold;margin-left:14px">➜ ${esc_(i.note)}</div>`:''}</div>`).join('')}<hr style="border:0;border-top:1px dashed #000"></div>`;
 }
+/* ---- v36: importe libre (calculadora) ---- */
+function freeDlg(){
+  let v='';
+  modal(`<h2>🧮 Importe libre</h2><div id="fr_d" style="font-size:34px;font-weight:800;text-align:right;padding:8px 12px;background:#fff;border-radius:12px;border:2px solid #ffb35c;margin-bottom:8px">0 €</div>
+  <div class="kgrid" style="grid-template-columns:repeat(3,1fr)">${['7','8','9','4','5','6','1','2','3',',','0','⌫'].map(k=>`<button class="sec" data-k="${k}" style="font-size:22px;padding:14px 0">${k}</button>`).join('')}</div>
+  <div class="row" style="flex-wrap:wrap;margin-top:8px"><label class="fl" style="flex:2 1 160px;margin:0"><span>Concepto (sale en el ticket)</span><input id="fr_c" value="Varios"></label>
+  <label class="fl" style="flex:1 1 90px;margin:0"><span>IVA %</span><select id="fr_i"><option>10</option><option>21</option><option>4</option><option>0</option></select></label></div>
+  <div class="row end"><button class="sec" data-act="cancel">Cancelar</button><button id="fr_ok">Añadir al ticket</button></div>`);
+  const dsp=()=>{const d=$('#fr_d');if(d)d.textContent=(v||'0')+' €'};
+  const key=k=>{if(k==='⌫')v=v.slice(0,-1);else if(k===','||k==='.'){if(!v.includes(','))v=(v||'0')+','}
+    else if(/^\d$/.test(k)){const f=v.split(',')[1];if(f!==undefined&&f.length>=2)return;if(v.replace(',','').length>=8)return;v=(v==='0'?'':v)+k}dsp()};
+  const ok=()=>{const n=Math.round((Number(v.replace(',','.'))||0)*100)/100;if(!(n>0)){toast('Escribe un importe');return}
+    tk.lines.push({t:'free',id:uid(),ser:'',qty:1,note:'',nm:($('#fr_c').value||'Varios').trim().slice(0,40)||'Varios',fp:String(n),fv:$('#fr_i').value});
+    window.removeEventListener('keydown',kd);closeModal();drawTk()};
+  const kd=e=>{if(!$('#fr_d')){window.removeEventListener('keydown',kd);return}
+    if(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
+    if(e.key==='Backspace'){key('⌫');e.preventDefault()}else if(/^[0-9.,]$/.test(e.key))key(e.key);else if(e.key==='Enter')ok()};
+  window.addEventListener('keydown',kd);
+  $('#box').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)key(b.dataset.k);else if(b.id==='fr_ok')ok();else if(b.dataset.act==='cancel'){window.removeEventListener('keydown',kd);closeModal()}};
+}
 function tkRec(){
   const id=tk.cur||uid();tk.cur=id;
-  const rec={id,mesa:tkLabel()||'Sin nombre',sala:tk.sala||'',mesaN:tk.mesaN||'',pax:tk.pax||'',waiter:tk.waiter||'',nota:tk.nota||'',pago:tk.pago,invMotivo:tk.invMotivo||'',lines:tk.lines.map(l=>({t:l.t,id:l.id,ser:l.ser||'',qty:l.qty,note:l.note||'',sent:l.sent||0,inv:!!l.inv,pr:l.pr||'',nopr:!!l.nopr,w:l.w||''})),ts:Date.now()};
+  const rec={id,mesa:tkLabel()||'Sin nombre',sala:tk.sala||'',mesaN:tk.mesaN||'',pax:tk.pax||'',waiter:tk.waiter||'',nota:tk.nota||'',pago:tk.pago,invMotivo:tk.invMotivo||'',lines:tk.lines.map(l=>({t:l.t,id:l.id,ser:l.ser||'',qty:l.qty,note:l.note||'',sent:l.sent||0,inv:!!l.inv,pr:l.pr||'',nopr:!!l.nopr,w:l.w||'',nm:l.nm||'',fp:l.fp||'',fv:l.fv||''})),ts:Date.now()};
   const i=S.mesas.findIndex(m=>m.id===id);if(i<0)S.mesas.push(rec);else S.mesas[i]=rec;
   save();
 }
@@ -6987,6 +7017,38 @@ function modCardHtml(){
       else if(b.id==='mod_ok'){const sel=[...c.querySelectorAll('[data-mg]')].filter(x=>x.checked).map(x=>x.dataset.mg),all=c.querySelectorAll('[data-mg]').length;
         try{if(sel.length===all)localStorage.removeItem(MOD_KEY);else localStorage.setItem(MOD_KEY,JSON.stringify(sel))}catch(x){}
         location.reload()}}}})();
+
+
+/* ---- v36: unir dispositivos del mismo local con QR o enlace ---- */
+const joinEnc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function joinLink(m){
+  const dir=location.origin+location.pathname.replace(/[^/]*$/,''),f=m==='almacen'?'almacen.html':m==='appcc'?'appcc.html':'';
+  return dir+f+'#unir='+joinEnc({u:SY.url,c:SY.code,m:m||'hotel',n:hotelName()});
+}
+function joinParse(str){
+  try{const i=String(str||'').indexOf('#unir=');if(i<0)return null;let b=String(str).slice(i+6).trim().replace(/[^A-Za-z0-9_-].*$/,'').replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+    const o=JSON.parse(decodeURIComponent(escape(atob(b))));
+    if(!o||!okUrl(String(o.u||''))||String(o.c||'').length<16||/[.$#\[\]\/\s]/.test(o.c))return null;
+    return {u:String(o.u),c:String(o.c),m:(o.m in MOD_PRE)?o.m:'hotel',n:String(o.n||'').slice(0,60)};}catch(e){return null}
+}
+function joinShow(m){
+  const l=joinLink(m),q=QR.svg(l,280);
+  if(!q){toast('No se pudo crear el QR; usa «Copiar enlace»');return}
+  modal(`<h2>📲 Escanea con la cámara del otro dispositivo</h2><div id="qjbox" style="text-align:center">${q}</div>
+  <p class="muted" style="font-size:13px">Verá: <b>${esc_(MOD_NAMES[m]||m)}</b>. Al abrir el enlace pedirá confirmación. Este QR se cierra solo en 2 minutos.</p>
+  <div class="row end"><button data-act="cancel">Cerrar</button></div>`);
+  $('#box').onclick=e=>{if(e.target.closest('button'))closeModal()};
+  setTimeout(()=>{if($('#qjbox'))closeModal()},120000);
+}
+async function joinApply(q){
+  const same=SY.on&&SY.code===q.c&&SY.url===q.u;
+  if(!same&&!(await ask('¿Unir este dispositivo al local'+(q.n?' «'+q.n+'»':'')+'? Verá y podrá cambiar los datos compartidos. Módulos: '+(MOD_NAMES[q.m]||q.m)+'.')))return;
+  try{if(MOD_PRE[q.m]===null)localStorage.removeItem(MOD_KEY);else localStorage.setItem(MOD_KEY,JSON.stringify(MOD_PRE[q.m]))}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!same)syStart(q.u,q.c);
+  toast(same?'Este dispositivo ya estaba unido':'Unido. Cargando…');setTimeout(()=>location.reload(),800);
+}
+if(/#unir=/.test(location.hash)){const q=joinParse(location.hash);if(q)setTimeout(()=>joinApply(q),700);else{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
 
 render();
 lockNow();lkArm();
