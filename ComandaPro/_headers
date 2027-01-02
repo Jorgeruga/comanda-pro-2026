@@ -1,0 +1,38 @@
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+/
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+
+/index.html
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+
+/sw.js
+  Cache-Control: no-cache
+
+/reservas.html
+  Content-Security-Policy: frame-ancestors https:
+  Cross-Origin-Resource-Policy: cross-origin
+
+/cocina.html
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+
+/sala.html
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+
+/almacen.html
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+
+/appcc.html
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https: blob: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'
